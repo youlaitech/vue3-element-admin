@@ -299,7 +299,7 @@
           {{ currentNotice.publishTime }}
         </el-descriptions-item>
         <el-descriptions-item label="公告内容：">
-          <div class="notice-content" v-html="currentNotice.content" />
+          <div class="notice-content" v-html="currentNoticeHtml" />
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -309,6 +309,8 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { Close, CopyDocument, FullScreen, Refresh } from "@element-plus/icons-vue";
+
+import DOMPurify from "dompurify";
 
 import NoticeAPI from "@/api/system/notice";
 import type { NoticeDetail, NoticeForm, NoticeItem, NoticeQuery } from "@/api/system/notice";
@@ -389,6 +391,10 @@ const detailDialog = reactive({
   visible: false,
 });
 const currentNotice = ref<NoticeDetail>({});
+// 通知内容来自富文本，渲染前需过滤以防 XSS
+const currentNoticeHtml = computed(() =>
+  DOMPurify.sanitize(currentNotice.value.content ?? "", { USE_PROFILES: { html: true } }),
+);
 
 /**
  * 将后端返回的 `targetUserIds`（可能是数组、JSON 字符串、逗号分隔字符串）标准化为数字数组
