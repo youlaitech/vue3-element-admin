@@ -15,11 +15,9 @@
 
       <el-row class="mt-4" :gutter="16">
         <el-col v-for="item in counters" :key="item.label" :span="8">
-          <div
-            class="flex items-center justify-between p-3 bg-[var(--el-fill-color-light)] rounded-md"
-          >
-            <span class="text-13px text-[var(--el-text-color-secondary)]">{{ item.label }}</span>
-            <span class="text-20px font-600 text-[var(--el-color-primary)]">{{ item.value }}</span>
+          <div class="route-cache__card">
+            <span class="route-cache__label">{{ item.label }}</span>
+            <span class="route-cache__value">{{ item.value }}</span>
           </div>
         </el-col>
       </el-row>
@@ -65,3 +63,25 @@ onDeactivated(() => {
   deactivatedCount.value += 1;
 });
 </script>
+
+<style lang="scss" scoped>
+.route-cache__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+
+.route-cache__label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.route-cache__value {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--el-color-primary);
+}
+</style>

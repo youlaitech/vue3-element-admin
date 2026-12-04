@@ -75,7 +75,7 @@
             default-expand-all
             highlight-current
             :current-node-key="currentFileKey"
-            @node-click="(data: any) => emit('file-click', data)"
+            @node-click="handleFileClick"
           >
             <template #default="{ data }">
               <div class="tree-node" :class="{ 'is-active': data.key === currentFileKey }">
@@ -123,7 +123,7 @@
         <el-scrollbar class="panel-body">
           <div v-if="!code" class="empty-code">
             <el-icon class="empty-icon"><DocumentCopy /></el-icon>
-            <div class="empty-text">点击左侧文件预览代码</div>
+            <div class="text-[14px]">点击左侧文件预览代码</div>
           </div>
           <Codemirror
             v-else
@@ -142,19 +142,29 @@
 </template>
 
 <script setup lang="ts">
+import {
+  CopyDocument,
+  Cpu,
+  Document,
+  DocumentCopy,
+  Download,
+  Files,
+  FolderOpened,
+  Grid,
+  Monitor,
+  View,
+} from "@element-plus/icons-vue";
 import "codemirror/mode/javascript/javascript.js";
 import Codemirror from "codemirror-editor-vue3";
 import type { CmComponentRef } from "codemirror-editor-vue3";
 import type { EditorConfiguration } from "codemirror";
-import type { TreeInstance } from "element-plus";
+import type { TreeInstance, TreeNodeData } from "element-plus";
 import type { TreeNode } from "../utils/tree-builder";
 import GeneratorAPI from "@/api/codegen";
 import type { GenConfigForm } from "@/api/codegen";
 import { getFileIcon } from "../utils/tree-builder";
 
-/**
- * 代码预览步骤
- */
+// 代码预览步骤
 const props = defineProps<{
   genConfigFormData: GenConfigForm;
   previewScope: "all" | "frontend" | "backend";
@@ -166,15 +176,20 @@ const props = defineProps<{
   tableName: string;
 }>();
 
-/**
- * 上抛预览范围变化与文件点击
- */
+// 上抛预览范围变化与文件点击
 const emit = defineEmits<{
   (_e: "update:previewScope", _val: "all" | "frontend" | "backend"): void;
   (_e: "update:previewTypes", _val: string[]): void;
   (_e: "file-click", _data: TreeNode): void;
   (_e: "copy"): void;
 }>();
+
+/**
+ * 点击文件树节点
+ */
+function handleFileClick(data: TreeNodeData): void {
+  emit("file-click", data as TreeNode);
+}
 
 const cmRef = ref<CmComponentRef>();
 const cmOptions: EditorConfiguration = { mode: "text/javascript" };
@@ -279,7 +294,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .preview-step {
   display: flex;
   flex-direction: column;
@@ -528,10 +543,6 @@ onBeforeUnmount(() => {
         .empty-icon {
           font-size: 48px;
           opacity: 0.3;
-        }
-
-        .empty-text {
-          font-size: 14px;
         }
       }
     }

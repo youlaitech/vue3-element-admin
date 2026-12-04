@@ -101,7 +101,7 @@ export const useUserStore = defineStore("user", () => {
     const data = await UserAPI.getInfo();
     if (revision !== authSessionRevision.value) throw new Error("登录会话已切换");
     if (!data) {
-      throw new Error("Verification failed, please Login again.");
+      throw new Error("验证失败，请重新登录");
     }
     userInfo.value = data;
     return data;
@@ -127,13 +127,11 @@ export const useUserStore = defineStore("user", () => {
    * 重置凭证、路由和本地缓存
    */
   function resetAllState(): void {
-    // 1. 重置用户状态
     resetUserState();
 
-    // 2. 重置其他模块状态
     usePermissionStoreHook().resetRouter();
     useDictStoreHook().clearDictCache();
-    useTagsViewStore().delAllViews();
+    void useTagsViewStore().delAllViews();
   }
 
   /**

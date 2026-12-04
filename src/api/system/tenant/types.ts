@@ -26,7 +26,7 @@ export interface TenantQuery extends PageQuery {
  * 租户分页对象
  */
 export interface TenantItem {
-  id?: string;
+  id: string;
   name?: string;
   code?: string;
   contactName?: string;

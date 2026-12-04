@@ -1,7 +1,7 @@
 <template>
   <div class="page-container">
     <!-- 表格 -->
-    <VxeGrid ref="xGridDom" v-bind="xGridOpt" v-on="xGridEvents">
+    <VxeGrid ref="xGridDom" v-bind="xGridOpt">
       <!-- 搜索 -->
       <template #search-createTime="{ data, field }">
         <el-date-picker
@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { reactive, onMounted, useTemplateRef } from "vue";
 import { configureVxeUI } from "@/plugins/vxe-table";
-import type { VxeGridInstance, VxeGridProps, VxeGridListeners } from "vxe-table";
+import type { VxeGridInstance, VxeGridProps } from "vxe-table";
 import { VxeGrid } from "vxe-table";
 import type {
   VxeFormInstance,
@@ -280,8 +280,7 @@ const xGridOpt = reactive<VxeGridProps<RowMeta>>({
       text-align: center;
     }`,
     // 在打印之前触发，可以通过返回自定义打印的内容
-    beforePrintMethod: ({ content, options }) => {
-      console.debug({ options });
+    beforePrintMethod: ({ content }) => {
       return `<h1 class="my-title">用户列表</h1>${content}`;
     },
   },
@@ -351,11 +350,6 @@ const xGridOpt = reactive<VxeGridProps<RowMeta>>({
           closeLabel: "禁用",
           openValue: true,
           closeValue: false,
-        },
-        events: {
-          change: ({ row, column }, { value }) => {
-            crudStore.onModify(row.id, column.field, value);
-          },
         },
       },
     },
@@ -473,8 +467,7 @@ const xGridOpt = reactive<VxeGridProps<RowMeta>>({
     },
     ajax: {
       // 接收 Promise
-      query: ({ page: { currentPage, pageSize }, form, filters, sort, sorts }) => {
-        console.debug({ currentPage, pageSize, form, filters, sort, sorts });
+      query: ({ page: { currentPage, pageSize } }) => {
         xGridOpt.loading = true;
         return new Promise<{ total: number; result: RowMeta[] }>((resolve) => {
           // 接口需要的参数
@@ -592,11 +585,6 @@ const xGridOpt = reactive<VxeGridProps<RowMeta>>({
     },
   },
 });
-const xGridEvents: VxeGridListeners<RowMeta> = {
-  toggleRowExpand: ({ row, expanded }) => {
-    console.debug("Toggle Row Expand", { row, expanded });
-  },
-};
 // #endregion
 
 // #region vxe-form
@@ -686,24 +674,18 @@ const xModalOpt = reactive<VxeModalProps>({
   // 在窗口关闭时销毁内容
   destroyOnClose: false,
   // 在窗口隐藏之前执行，可以返回 Error 阻止关闭，支持异步
-  beforeHideMethod: ({ type }) => {
-    console.debug("beforeHideMethod", type);
-    xFormDom.value?.clearValidate();
+  beforeHideMethod: () => {
+    void xFormDom.value?.clearValidate();
     return Promise.resolve();
   },
 });
 const xModalEvent: VxeModalListeners = {
-  // 显示时触发
-  show: () => {
-    console.debug("🚀 ~ show");
-  },
   // 隐藏时触发
-  hide: ({ type }) => {
-    console.debug("🚀 ~ hide", type);
+  hide: () => {
     const $form = xFormDom.value;
     if ($form) {
-      $form.reset();
-      $form.clearValidate();
+      void $form.reset();
+      void $form.clearValidate();
       // 重置自定义表单项
       $form.getItems().forEach((item) => {
         if (item.slots?.default) {
@@ -763,7 +745,7 @@ const crudStore = {
       crudStore.isUpdate = false;
       xModalOpt.title = "新增用户";
     }
-    xModalDom.value?.open();
+    void xModalDom.value?.open();
   },
   /**
    * 确定并保存
@@ -771,17 +753,17 @@ const crudStore = {
   onSubmitForm: () => {
     if (xModalOpt.loading) return;
     // 表单校验
-    xFormDom.value?.validate((errMap) => {
+    void xFormDom.value?.validate((errMap) => {
       if (errMap) return;
       xModalOpt.loading = true;
       const callback = () => {
         xModalOpt.loading = false;
-        xModalDom.value?.close();
-        VxeUI.modal.message({ status: "success", content: "操作成功" });
+        void xModalDom.value?.close();
+        void VxeUI.modal.message({ status: "success", content: "操作成功" });
         if (!crudStore.isUpdate) {
           crudStore.afterInsert();
         }
-        crudStore.commitQuery();
+        void crudStore.commitQuery();
       };
       // 模拟异步操作
       callback();
@@ -796,7 +778,7 @@ const crudStore = {
       // 获取当前已选中的行数据
       const selected = xGridDom.value?.getCheckboxRecords();
       if (!selected || selected.length === 0) {
-        VxeUI.modal.message({
+        void VxeUI.modal.message({
           content: "请至少选择一条数据",
           status: "warning",
         });
@@ -806,21 +788,18 @@ const crudStore = {
     } else {
       ids = [row.id];
     }
-    VxeUI.modal.confirm("确定要删除吗？").then((type) => {
+    void VxeUI.modal.confirm("确定要删除吗？").then((type) => {
       if (type === "confirm") {
         const callback = () => {
           // 执行删除操作
-          VxeUI.modal.message({ status: "success", content: `已删除 ${ids.length} 条数据` });
+          void VxeUI.modal.message({ status: "success", content: `已删除 ${ids.length} 条数据` });
           crudStore.afterDelete();
-          crudStore.commitQuery();
+          void crudStore.commitQuery();
         };
         // 模拟异步操作
         callback();
       }
     });
-  },
-  onModify: (id: number, field: string, value: any) => {
-    console.debug("🚀 ~ onModify", { id, field, value });
   },
   /**
    * 更多自定义方法
@@ -958,3 +937,5 @@ const crudStore = {
   }
 }
 </style>
+
+<style lang="scss" scoped></style>

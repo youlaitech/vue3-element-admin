@@ -1,5 +1,5 @@
 <template>
-  <div class="electricityUsageMode" style="--height: 195px; --width: 280px">
+  <div class="electricity-usage-mode">
     <BaseChart ref="chart" @onload="highlightItem" />
   </div>
 </template>
@@ -80,8 +80,11 @@ useKeepTicking(() => {
   currentIndex.value = (currentIndex.value + 1) % data.value.length;
 });
 </script>
-<style scoped lang="scss">
-.electricityUsageMode {
+<style lang="scss" scoped>
+.electricity-usage-mode {
+  --height: 195px;
+  --width: 280px;
+
   position: absolute;
   top: calc(-1 * var(--height) - 12px); /* 通过 calc 计算为负值 */
   left: -1px;

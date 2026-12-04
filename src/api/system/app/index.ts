@@ -9,7 +9,7 @@ const AppAPI = {
    * 获取应用分页数据
    */
   getPage(queryParams?: AppQuery) {
-    return request<unknown, PageResult<AppItem>>({
+    return request<PageResult<AppItem>>({
       url: APP_BASE_URL,
       method: "get",
       params: queryParams,
@@ -19,7 +19,7 @@ const AppAPI = {
    * 获取应用表单数据
    */
   getFormData(id: string) {
-    return request<unknown, AppForm>({
+    return request<AppForm>({
       url: `${APP_BASE_URL}/${id}/form`,
       method: "get",
     });

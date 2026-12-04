@@ -15,13 +15,13 @@
           <el-form-item prop="createTime" label="操作时间">
             <el-date-picker
               v-model="params.createTime"
+              class="w-field-lg"
               :editable="false"
               type="daterange"
               range-separator="~"
               start-placeholder="开始时间"
               end-placeholder="截止时间"
               value-format="YYYY-MM-DD"
-              style="width: 260px"
             />
           </el-form-item>
 
@@ -99,7 +99,7 @@
     </el-card>
 
     <!-- 详情弹窗 -->
-    <el-dialog v-model="detailVisible" title="日志详情" width="720px">
+    <el-dialog v-model="detailVisible" title="日志详情" width="760px">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="操作标题" :span="2">
           {{ detailData.title }}
@@ -125,11 +125,11 @@
         <el-descriptions-item label="浏览器">{{ detailData.browser }}</el-descriptions-item>
         <el-descriptions-item label="操作系统">{{ detailData.os }}</el-descriptions-item>
         <el-descriptions-item label="自定义内容" :span="2">
-          <div v-if="detailData.content" class="whitespace-pre-wrap">{{ detailData.content }}</div>
-          <span v-else class="color-text-placeholder">无</span>
+          <div v-if="detailData.content" class="log-detail__content">{{ detailData.content }}</div>
+          <span v-else>无</span>
         </el-descriptions-item>
         <el-descriptions-item v-if="detailData.errorMsg" label="错误信息" :span="2">
-          <span class="color-danger">{{ detailData.errorMsg }}</span>
+          <span>{{ detailData.errorMsg }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -137,9 +137,9 @@
 </template>
 
 <script setup lang="ts">
+import { FullScreen, Refresh } from "@element-plus/icons-vue";
 import { useFullscreen } from "@vueuse/core";
 import type { FormInstance, TagProps } from "element-plus";
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
 
 import LogAPI from "@/api/system/log";
 import type { LogItem, LogQuery } from "@/api/system/log";
@@ -202,11 +202,15 @@ function handleDetail(row: LogItem): void {
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>
 
 <style lang="scss" scoped>
+.log-detail__content {
+  white-space: pre-wrap;
+}
+
 .page-filter--actions {
   display: flex;
   gap: 12px;

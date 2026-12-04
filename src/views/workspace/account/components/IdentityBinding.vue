@@ -55,7 +55,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
+import type { FormInstance, FormRules } from "element-plus";
 import IdentityAPI from "@/api/auth/identity";
 import { useUserStore } from "@/stores/user";
 
@@ -107,10 +107,7 @@ async function saveIdentity(): Promise<void> {
   const value = form.subject;
   isSubmitting.value = true;
   try {
-    const valid = await formRef.value?.validate().then(
-      () => true,
-      () => false,
-    );
+    const valid = await formRef.value?.validate().catch(() => false);
     if (!valid) return;
 
     await IdentityAPI.set(userId, { subject: value });
@@ -155,7 +152,7 @@ async function removeIdentity(): Promise<void> {
 onMounted(loadIdentity);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .identity-binding {
   &__value {
     overflow-wrap: anywhere;

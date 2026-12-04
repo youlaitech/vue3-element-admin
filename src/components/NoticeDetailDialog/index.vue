@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" width="720px" align-center>
+  <el-dialog v-model="visible" width="760px" align-center>
     <template #header>
       <div v-if="detail" class="notice-dialog__head">
         <DictTag :model-value="detail.type" code="notice_type" size="small" />
@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { Timer, User } from "@element-plus/icons-vue";
 import type { NoticeDetail } from "@/api/system/notice";
 import DOMPurify from "dompurify";
 
@@ -31,9 +32,7 @@ defineOptions({
   name: "NoticeDetailDialog",
 });
 
-/**
- * 通知详情弹窗
- */
+// 通知详情弹窗
 const props = defineProps<{
   /** 通知详情数据 */
   detail?: NoticeDetail | null;

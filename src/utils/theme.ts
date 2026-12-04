@@ -21,9 +21,9 @@ function rgbToHex(r: number, g: number, b: number): string {
 
 /**
  * 加深颜色值
- * @param {String} color 颜色值字符串
- * @param {Number} level 加深的程度，限 0-1 之间
- * @returns {String} 返回处理后的颜色值
+ *
+ * @param color 颜色值字符串
+ * @param level 加深的程度，限 0-1 之间
  */
 function getDarkColor(color: string, level: number): string {
   const rgb = hexToRgb(color);
@@ -33,15 +33,15 @@ function getDarkColor(color: string, level: number): string {
 
 /**
  * 变浅颜色值
- * @param {String} color 颜色值字符串
- * @param {Number} level 变浅的程度，限 0-1 之间
- * @returns {String} 返回处理后的颜色值
+ *
+ * @param color 颜色值字符串
+ * @param level 变浅的程度，限 0-1 之间
  */
-const getLightColor = (color: string, level: number): string => {
+function getLightColor(color: string, level: number): string {
   const rgb = hexToRgb(color);
   for (let i = 0; i < 3; i++) rgb[i] = Math.round(255 * level + rgb[i] * (1 - level));
   return rgbToHex(rgb[0], rgb[1], rgb[2]);
-};
+}
 
 /**
  * Element Plus 运行时需要 base、light-1..9 和 dark-2

@@ -11,7 +11,7 @@
     </router-view>
 
     <el-backtop target=".layout-content">
-      <div class="i-svg:backtop w-6 h-6" />
+      <div class="i-svg:backtop layout-main__backtop" />
     </el-backtop>
   </section>
 </template>
@@ -48,7 +48,7 @@ const currentComponent = (component: Component, route: RouteLocationNormalized) 
         try {
           return h(component);
         } catch (error) {
-          console.error(`Error rendering component for route: ${componentName}`, error);
+          console.error(`路由组件渲染失败：${componentName}`, error);
           return h(Error404);
         }
       },
@@ -80,12 +80,16 @@ const transitionName = computed(() => {
 </script>
 
 <style lang="scss" scoped>
+.layout-main__backtop {
+  width: 24px;
+  height: 24px;
+}
+
 .layout-content {
   position: relative;
   overflow-y: auto;
   background-color: var(--page-bg);
 
-  /* fade */
   .fade-enter-active,
   .fade-leave-active {
     transition: opacity 0.3s ease-in-out;
@@ -95,7 +99,6 @@ const transitionName = computed(() => {
     opacity: 0;
   }
 
-  /* fade-slide */
   .fade-slide-leave-active,
   .fade-slide-enter-active {
     transition: all 0.3s;
@@ -109,7 +112,6 @@ const transitionName = computed(() => {
     transform: translateX(30px);
   }
 
-  /* fade-scale */
   .fade-scale-leave-active,
   .fade-scale-enter-active {
     transition: all 0.28s;

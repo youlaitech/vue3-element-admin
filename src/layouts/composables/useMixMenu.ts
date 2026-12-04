@@ -60,7 +60,7 @@ export function useMixMenu() {
     if (first.children?.length) {
       navigateToFirstMenu(first.children as RouteRecordRaw[]);
     } else if (first.name) {
-      router.push({
+      void router.push({
         name: first.name,
         query:
           typeof first.meta?.params === "object"

@@ -10,18 +10,13 @@
               placeholder="搜索角色"
               clearable
               @input="handleSearchInput"
-              @clear="handleSearch"
+              @clear="handleQuery"
             >
               <template #prefix>
                 <el-icon><Search /></el-icon>
               </template>
             </el-input>
-            <el-button
-              v-hasPerm="'sys:role:create'"
-              type="primary"
-              plain
-              @click="handleCreateClick()"
-            >
+            <el-button v-hasPerm="['sys:role:create']" type="primary" plain @click="handleCreate()">
               <el-icon><Plus /></el-icon>
               新增
             </el-button>
@@ -56,17 +51,17 @@
               <div v-if="row.code !== ROLE_ROOT" class="aside-actions">
                 <el-tooltip content="编辑" placement="top">
                   <el-button
-                    v-hasPerm="'sys:role:update'"
+                    v-hasPerm="['sys:role:update']"
                     link
                     class="is-edit"
-                    @click.stop="handleEditClick(row.id)"
+                    @click.stop="handleEdit(row.id)"
                   >
                     <el-icon><Edit /></el-icon>
                   </el-button>
                 </el-tooltip>
                 <el-tooltip content="删除" placement="top">
                   <el-button
-                    v-hasPerm="'sys:role:delete'"
+                    v-hasPerm="['sys:role:delete']"
                     link
                     class="is-delete"
                     @click.stop="handleDelete(row.id)"
@@ -84,8 +79,8 @@
             />
           </el-scrollbar>
 
-          <div class="flex items-center justify-between gap-2 pt-2">
-            <span class="text-12px text-[var(--el-text-color-secondary)]">共 {{ total }} 个</span>
+          <div class="role-page__footer">
+            <span class="role-page__footer-total">共 {{ total }} 个</span>
             <el-pagination
               v-model:current-page="params.pageNum"
               :page-size="params.pageSize"
@@ -93,7 +88,7 @@
               layout="prev, pager, next"
               size="small"
               background
-              @current-change="handlePageChange"
+              @current-change="fetchData()"
             />
           </div>
         </div>
@@ -155,7 +150,7 @@
             </el-tooltip>
 
             <el-button
-              v-hasPerm="'sys:role:assign'"
+              v-hasPerm="['sys:role:assign']"
               type="primary"
               :loading="saving"
               :disabled="isRootRole"
@@ -204,7 +199,7 @@
 
             <el-table-column label="权限项" min-width="360">
               <template #default="{ row }">
-                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                <div class="role-perm__buttons">
                   <el-checkbox
                     v-for="btn in row.buttons"
                     :key="btn.id"
@@ -241,7 +236,7 @@
         </el-form-item>
 
         <el-form-item label="数据权限" prop="dataScope">
-          <el-select v-model="formData.dataScope" placeholder="请选择数据权限" style="width: 100%">
+          <el-select v-model="formData.dataScope" placeholder="请选择数据权限">
             <el-option
               v-for="item in dataScopeOptions"
               :key="item.value"
@@ -263,7 +258,6 @@
             :render-after-expand="false"
             check-strictly
             placeholder="请选择部门"
-            style="width: 100%"
           />
         </el-form-item>
 
@@ -277,9 +271,9 @@
         <el-form-item label="排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
+            class="w-field-sm"
             controls-position="right"
             :min="0"
-            style="width: 100px"
           />
         </el-form-item>
       </el-form>
@@ -294,8 +288,6 @@
 </template>
 
 <script setup lang="ts">
-import { useFullscreen } from "@vueuse/core";
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import {
   ArrowLeft,
   ArrowRight,
@@ -308,6 +300,8 @@ import {
   Refresh,
   Search,
 } from "@element-plus/icons-vue";
+import { useFullscreen } from "@vueuse/core";
+import type { FormInstance, FormRules } from "element-plus";
 
 import RoleAPI from "@/api/system/role";
 import type { RoleForm, RoleItem, RoleQuery } from "@/api/system/role";
@@ -316,7 +310,7 @@ import type { MenuItem } from "@/api/system/menu";
 import DeptAPI from "@/api/system/dept";
 import type { OptionItem } from "@/api/common";
 import { usePageTable } from "@/composables";
-import { CommonStatus } from "@/enums";
+import { CommonStatus, MenuTypeEnum } from "@/enums";
 import { ROLE_ROOT } from "@/constants";
 
 defineOptions({
@@ -324,14 +318,12 @@ defineOptions({
   inheritAttrs: false,
 });
 
-// 左侧角色列表折叠状态
 const sidebarCollapsed = ref(false);
 
 const roleFormRef = ref<FormInstance>();
 const permWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(permWrapperRef);
 
-// 自定义数据权限取值
 const DATA_SCOPE_CUSTOM = 5;
 
 const dataScopeOptions = [
@@ -343,7 +335,13 @@ const dataScopeOptions = [
 ];
 
 // 左侧角色列表分页数据管理
-const { loading, list, total, params, fetchData } = usePageTable<RoleItem, RoleQuery>({
+const {
+  loading,
+  list,
+  total,
+  params,
+  fetchData: fetchPage,
+} = usePageTable<RoleItem, RoleQuery>({
   initialParams: {
     pageNum: 1,
     pageSize: 20,
@@ -415,12 +413,12 @@ function buildPermissionModel(nodes: MenuItem[]) {
     nodes.forEach((node) => {
       const id = String(node.id);
       const children = node.children ?? [];
-      const subMenus = children.filter((child) => child.type !== "B");
+      const subMenus = children.filter((child) => child.type !== MenuTypeEnum.BUTTON);
       const buttons: PermRow[] = children
-        .filter((child) => child.type === "B")
+        .filter((child) => child.type === MenuTypeEnum.BUTTON)
         .map((child) => ({
           id: String(child.id),
-          name: child.name ?? "",
+          name: child.name,
           group: false,
           depth: depth + 1,
           buttons: [],
@@ -428,7 +426,7 @@ function buildPermissionModel(nodes: MenuItem[]) {
 
       rows.push({
         id,
-        name: node.name ?? "",
+        name: node.name,
         group: subMenus.length > 0,
         depth,
         buttons,
@@ -458,16 +456,13 @@ function buildPermissionModel(nodes: MenuItem[]) {
   return { rows, ancestorsById, descendantIdsById };
 }
 
-// 权限表格数据与勾选状态
 const permRows = ref<PermRow[]>([]);
 const checkedIds = ref(new Set<string>());
 const permLoading = ref(false);
 const saving = ref(false);
 const permKeywords = ref("");
 
-/**
- * 勾选模式：父子联动 / 节点独立
- */
+// 权限勾选模式
 type CheckMode = "linked" | "independent";
 
 const CHECK_MODE_OPTIONS: { value: CheckMode; label: string }[] = [
@@ -482,7 +477,6 @@ const collapsedIds = ref(new Set<string>());
 
 // 节点祖先链，勾选子级时用于回填父级
 let ancestorsById = new Map<string, string[]>();
-// 节点及其全部后代的 ID
 let descendantIdsById = new Map<string, string[]>();
 
 // 菜单树只请求一次，切换角色时复用
@@ -516,7 +510,6 @@ function filterPermRows(rows: PermRow[], keyword: string): PermRow[] {
   return rows.filter((row) => matchedIds.has(row.id));
 }
 
-// 权限表格渲染数据
 const displayRows = computed(() => {
   const rows = filterPermRows(permRows.value, permKeywords.value);
   // 搜索时全部展开，避免命中的菜单被折叠藏起来
@@ -538,7 +531,6 @@ const displayRows = computed(() => {
   return visible;
 });
 
-// 带下级菜单行的节点
 const collapsibleIds = computed(() =>
   permRows.value.filter((row) => row.group).map((row) => row.id),
 );
@@ -602,8 +594,8 @@ async function loadRolePerm(roleId?: string): Promise<void> {
  *
  * @param preferRoleId 优先选中的角色 ID，缺省沿用当前选中项
  */
-async function fetchRoles(preferRoleId?: string): Promise<void> {
-  await fetchData();
+async function fetchData(preferRoleId?: string): Promise<void> {
+  await fetchPage();
 
   const targetId = preferRoleId ?? currentRole.value?.id;
   currentRole.value = list.value.find((row) => row.id === targetId) ?? list.value[0];
@@ -613,20 +605,12 @@ async function fetchRoles(preferRoleId?: string): Promise<void> {
 /**
  * 按关键字查询角色
  */
-function handleSearch(): void {
+function handleQuery(): void {
   params.pageNum = 1;
-  fetchRoles();
+  void fetchData();
 }
 
-// 输入即筛，避免用户以为搜索框没生效
-const handleSearchInput = useDebounceFn(handleSearch, 300);
-
-/**
- * 角色列表翻页
- */
-function handlePageChange(): void {
-  fetchRoles();
-}
+const handleSearchInput = useDebounceFn(handleQuery, 300);
 
 /**
  * 选中角色，右侧权限表格随之切换
@@ -783,7 +767,7 @@ function resetForm(): void {
  * 打开新增角色弹窗
  * 部门下拉首次打开时请求，之后复用缓存
  */
-async function handleCreateClick(): Promise<void> {
+async function handleCreate(): Promise<void> {
   dialogState.title = "新增角色";
   await ensureDeptOptions();
   openDialog();
@@ -794,7 +778,7 @@ async function handleCreateClick(): Promise<void> {
  *
  * @param roleId 角色 ID
  */
-async function handleEditClick(roleId?: string): Promise<void> {
+async function handleEdit(roleId?: string): Promise<void> {
   if (!roleId) return;
   dialogState.title = "修改角色";
   await ensureDeptOptions();
@@ -809,10 +793,7 @@ async function handleEditClick(roleId?: string): Promise<void> {
  * 非自定义数据权限时丢弃部门 ID
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await roleFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await roleFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   const submitData: RoleForm = { ...formData };
@@ -831,7 +812,7 @@ async function handleSubmit(): Promise<void> {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    fetchRoles(roleId);
+    void fetchData(roleId);
   } finally {
     loading.value = false;
   }
@@ -860,23 +841,42 @@ async function handleDelete(roleId?: string): Promise<void> {
   try {
     await RoleAPI.deleteByIds(roleId);
     ElMessage.success("删除成功");
-    fetchRoles();
+    void fetchData();
   } finally {
     loading.value = false;
   }
 }
 
 onMounted(() => {
-  fetchRoles();
+  void fetchData();
 });
 </script>
 
 <style lang="scss" scoped>
 .role-page {
   --page-aside-width: 280px;
+
+  &__footer {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+
+  &__footer-total {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
 }
 
 .role-perm {
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
   &__header {
     display: flex;
     flex-wrap: wrap;

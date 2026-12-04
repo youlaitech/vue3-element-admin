@@ -80,7 +80,7 @@ export function useCodePreview(genConfigFormData: Ref<GenConfigForm>) {
    * 复制代码
    */
   function handleCopyCode() {
-    if (code.value) copy(code.value);
+    if (code.value) void copy(code.value);
   }
 
   // 过滤条件变了之后，如果当前选中的文件还在就继续高亮，否则选第一个

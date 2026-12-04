@@ -51,9 +51,7 @@ echarts.use([
   GeoComponent,
 ]);
 
-/**
- * ECharts 图表容器：按配置渲染并自适应尺寸
- */
+// ECharts 图表容器：按配置渲染并自适应尺寸
 const props = defineProps<{
   options: echarts.EChartsCoreOption;
   width?: string;
@@ -75,12 +73,10 @@ const initChart = () => {
   }
 };
 
-// 监听尺寸变化，自动调整
 useResizeObserver(chartRef, () => {
   chartInstance?.resize();
 });
 
-// 监听 options 变化，更新图表
 watch(
   () => props.options,
   (newOptions) => {
@@ -92,7 +88,7 @@ watch(
 );
 
 onMounted(() => {
-  nextTick(() => initChart());
+  void nextTick(() => initChart());
 });
 
 onBeforeUnmount(() => {

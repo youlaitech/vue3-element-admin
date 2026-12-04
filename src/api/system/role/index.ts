@@ -9,7 +9,7 @@ const RoleAPI = {
    * 获取角色分页数据
    */
   getPage(queryParams?: RoleQuery) {
-    return request<unknown, PageResult<RoleItem>>({
+    return request<PageResult<RoleItem>>({
       url: ROLE_BASE_URL,
       method: "get",
       params: queryParams,
@@ -19,19 +19,19 @@ const RoleAPI = {
    * 获取角色下拉数据源
    */
   getOptions() {
-    return request<unknown, OptionItem[]>({ url: `${ROLE_BASE_URL}/options`, method: "get" });
+    return request<OptionItem[]>({ url: `${ROLE_BASE_URL}/options`, method: "get" });
   },
   /**
    * 获取角色编码下拉数据源（value 为角色编码，供流程候选组等场景）
    */
   getCodeOptions() {
-    return request<unknown, OptionItem[]>({ url: `${ROLE_BASE_URL}/code-options`, method: "get" });
+    return request<OptionItem[]>({ url: `${ROLE_BASE_URL}/code-options`, method: "get" });
   },
   /**
    * 获取角色的菜单 ID 集合
    */
   getRoleMenuIds(roleId: string) {
-    return request<unknown, string[]>({
+    return request<string[]>({
       url: `${ROLE_BASE_URL}/${roleId}/menu-ids`,
       method: "get",
     });
@@ -46,13 +46,13 @@ const RoleAPI = {
    * 获取角色表单数据
    */
   getFormData(id: string) {
-    return request<unknown, RoleForm>({ url: `${ROLE_BASE_URL}/${id}/form`, method: "get" });
+    return request<RoleForm>({ url: `${ROLE_BASE_URL}/${id}/form`, method: "get" });
   },
   /**
    * 获取角色的部门 ID 集合(自定义数据权限)
    */
   getRoleDeptIds(roleId: string) {
-    return request<unknown, string[]>({
+    return request<string[]>({
       url: `${ROLE_BASE_URL}/${roleId}/dept-ids`,
       method: "get",
     });

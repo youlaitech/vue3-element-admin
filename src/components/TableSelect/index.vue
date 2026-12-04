@@ -141,10 +141,12 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
+import { ArrowDown } from "@element-plus/icons-vue";
 import { ref, reactive, computed } from "vue";
 import { useResizeObserver } from "@vueuse/core";
 import type { FormInstance, PopoverProps, TableInstance } from "element-plus";
+import type { PageResult } from "@/api/common";
 
 /**
  * 对象类型
@@ -164,7 +166,7 @@ export interface ISelectConfig<T = any> {
   /**
    * 列表的网络请求函数（需返回 Promise）
    */
-  indexAction: (_queryParams: T) => Promise<any>;
+  indexAction: (_queryParams: T) => Promise<PageResult<IObject>>;
   /** 主键（跨页选择必填，默认为 id） */
   pk?: string;
   /** 是否多选 */
@@ -180,9 +182,9 @@ export interface ISelectConfig<T = any> {
     /** 组件属性 */
     attrs?: IObject;
     /** 初始值 */
-    initialValue?: any;
+    initialValue?: unknown;
     /** 可选项（适用于 select 组件） */
-    options?: { label: string; value: any }[];
+    options?: { label: string; value: string | number }[];
   }>;
   /** 列选项 */
   tableColumns: Array<{
@@ -203,11 +205,9 @@ const props = withDefaults(
   },
 );
 
-/**
- * 自定义事件
- */
+// 自定义事件
 const emit = defineEmits<{
-  confirmClick: [selection: any[]];
+  confirmClick: [selection: IObject[]];
 }>();
 
 // 主键
@@ -266,7 +266,7 @@ function fetchPageData(isRestart = false) {
     queryParams.pageNum = 1;
     queryParams.pageSize = pageSize;
   }
-  props.selectConfig
+  void props.selectConfig
     .indexAction(queryParams)
     .then((data) => {
       total.value = data.total ?? 0;
@@ -292,7 +292,7 @@ const confirmText = computed(() => {
 /**
  * 处理表格单选与多选
  */
-function handleSelect(selection: any[]) {
+function handleSelect(selection: IObject[]) {
   if (isMultiple || selection.length === 0) {
     // 多选
     selectedItems.value = selection;
@@ -307,7 +307,7 @@ function handleSelect(selection: any[]) {
 /**
  * 处理表格全选
  */
-function handleSelectAll(selection: any[]) {
+function handleSelectAll(selection: IObject[]) {
   if (isMultiple) {
     selectedItems.value = selection;
   }
@@ -359,7 +359,7 @@ const popoverContentRef = ref();
 }); */
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .reference :deep(.el-input__wrapper),
 .reference :deep(.el-input__inner) {
   cursor: pointer;

@@ -51,7 +51,8 @@
     </el-upload>
   </div>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
+import { Close, Document } from "@element-plus/icons-vue";
 import type { UploadRawFile, UploadUserFile, UploadRequestOptions } from "element-plus";
 
 import FileAPI from "@/api/file";

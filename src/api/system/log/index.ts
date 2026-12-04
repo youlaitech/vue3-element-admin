@@ -9,7 +9,7 @@ const LogAPI = {
    * 获取日志分页列表
    */
   getPage(queryParams: LogQuery) {
-    return request<unknown, PageResult<LogItem>>({
+    return request<PageResult<LogItem>>({
       url: LOG_BASE_URL,
       method: "get",
       params: queryParams,

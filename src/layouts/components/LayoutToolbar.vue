@@ -63,15 +63,13 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { appConfig, defaults } from "@/settings";
 import { DeviceEnum, SidebarColor, ThemeMode, LayoutMode } from "@/enums/settings";
-import { useAppStore, useSettingsStore, useUserStore } from "@/stores";
-
-import { useTenantStoreHook } from "@/stores/tenant";
+import { useAppStore, useSettingsStore, useTenantStore, useUserStore } from "@/stores";
 
 const { t } = useI18n();
 const appStore = useAppStore();
 const settingStore = useSettingsStore();
 const userStore = useUserStore();
-const tenantStore = useTenantStoreHook();
+const tenantStore = useTenantStore();
 const { isFullscreen, toggle: toggleFullscreen } = useFullscreen();
 
 const route = useRoute();
@@ -108,14 +106,14 @@ function handleTenantChange(tenantId: number) {
  * 打开个人中心页面
  */
 function handleProfileClick() {
-  router.push({ name: "Profile" });
+  void router.push({ name: "Profile" });
 }
 
 /**
  * 打开个人中心的认证身份区块
  */
 function handleIdentityClick() {
-  router.push({ name: "Profile", query: { tab: "identity" } });
+  void router.push({ name: "Profile", query: { tab: "identity" } });
 }
 
 const toolbarToneClass = computed(() => {
@@ -162,7 +160,7 @@ async function logout() {
   }
 
   const redirect = ["/404", "/401"].includes(route.path) ? "/" : route.fullPath;
-  router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
+  void router.push(`/login?redirect=${encodeURIComponent(redirect)}`);
 }
 
 /**

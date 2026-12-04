@@ -74,9 +74,6 @@
             <div class="custom-color-list">
               <div v-for="item in colorOptions" :key="item.name" class="custom-color-row">
                 <span class="custom-color-row__label">{{ getColorLabel(item.name) }}</span>
-                <span class="custom-color-row__value">
-                  {{ settingsStore.themeColors[item.name] }}
-                </span>
                 <el-color-picker
                   :model-value="settingsStore.themeColors[item.name]"
                   :predefine="colorPresets[item.name]"
@@ -145,7 +142,7 @@
           v-if="settingsStore.resolvedTheme !== ThemeMode.DARK"
           class="layout-settings__item layout-settings__item--sidebar-color"
         >
-          <span class="layout-settings__item-label text-xs">
+          <span class="layout-settings__label layout-settings__item-label">
             {{ t("settings.sidebarColorScheme") }}
           </span>
           <el-radio-group
@@ -166,8 +163,8 @@
       <section class="layout-settings__section">
         <div class="layout-settings__section-title">{{ t("settings.interface") }}</div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.showTagsView") }}</span>
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.showTagsView") }}</span>
           <el-switch v-model="settingsStore.showTagsView" />
         </div>
 
@@ -176,7 +173,7 @@
           class="layout-settings__item layout-settings__item--block"
         >
           <div class="layout-settings__card-header">
-            <span class="text-xs">{{ t("settings.tagsViewStyle") }}</span>
+            <span class="layout-settings__label">{{ t("settings.tagsViewStyle") }}</span>
           </div>
           <div class="settings-tabs-style">
             <button
@@ -205,14 +202,14 @@
           </div>
         </div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.showAppLogo") }}</span>
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.showAppLogo") }}</span>
           <el-switch v-model="settingsStore.showAppLogo" />
         </div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.pageSwitchingAnimation") }}</span>
-          <el-select v-model="settingsStore.pageSwitchingAnimation" style="width: 150px">
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.pageSwitchingAnimation") }}</span>
+          <el-select v-model="settingsStore.pageSwitchingAnimation" class="w-field-md">
             <el-option
               v-for="(item, key) in pageSwitchingAnimationOptions"
               :key
@@ -226,18 +223,18 @@
       <section class="layout-settings__section">
         <div class="layout-settings__section-title">{{ t("settings.assist") }}</div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.showWatermark") }}</span>
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.showWatermark") }}</span>
           <el-switch v-model="settingsStore.showWatermark" />
         </div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.grayMode") }}</span>
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.grayMode") }}</span>
           <el-switch v-model="settingsStore.grayMode" />
         </div>
 
-        <div class="layout-settings__item flex-x-between">
-          <span class="text-xs">{{ t("settings.colorWeak") }}</span>
+        <div class="layout-settings__item">
+          <span class="layout-settings__label">{{ t("settings.colorWeak") }}</span>
           <el-switch v-model="settingsStore.colorWeak" />
         </div>
       </section>
@@ -556,8 +553,9 @@ function handleCloseDrawer(): void {
       border-bottom: none;
     }
 
-    > .text-xs {
+    > .layout-settings__label {
       flex-shrink: 0;
+      font-size: 12px;
       color: var(--el-text-color-regular);
       white-space: nowrap;
     }
@@ -668,19 +666,7 @@ function handleCloseDrawer(): void {
   gap: 6px;
 }
 
-.palette-option {
-  display: grid;
-  gap: 5px;
-  align-content: center;
-  justify-items: start;
-  width: 100%;
-  height: 44px;
-  padding: 6px 8px;
-  font: inherit;
-  color: var(--el-text-color-regular);
-  text-align: left;
-  appearance: none;
-  cursor: pointer;
+%option-surface {
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
@@ -693,6 +679,23 @@ function handleCloseDrawer(): void {
     background: var(--el-fill-color-lighter);
     border-color: var(--el-color-primary-light-5);
   }
+}
+
+.palette-option {
+  @extend %option-surface;
+
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  justify-items: start;
+  width: 100%;
+  height: 44px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--el-text-color-regular);
+  text-align: left;
+  appearance: none;
+  cursor: pointer;
 
   &.is-active {
     background: var(--el-color-primary-light-9);
@@ -811,16 +814,6 @@ function handleCloseDrawer(): void {
   color: var(--el-text-color-regular);
 }
 
-.custom-color-row__value {
-  display: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  white-space: nowrap;
-}
-
 .custom-color-row :deep(.el-color-picker) {
   width: 28px;
   height: 28px;
@@ -844,22 +837,12 @@ function handleCloseDrawer(): void {
 }
 
 .settings-layout-select__item {
+  @extend %option-surface;
+
   position: relative;
   height: 72px;
   overflow: hidden;
   cursor: pointer;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
-  transition:
-    background-color 0.18s,
-    border-color 0.18s,
-    box-shadow 0.18s;
-
-  &:hover {
-    background: var(--el-fill-color-lighter);
-    border-color: var(--el-color-primary-light-5);
-  }
 
   .settings-layout-preview {
     position: relative;
@@ -1101,13 +1084,6 @@ function handleCloseDrawer(): void {
       background: var(--el-color-primary-light-9);
       border-color: var(--el-color-primary-light-6);
     }
-  }
-}
-
-:deep(.copy-config-dialog) {
-  .el-message-box__content {
-    max-height: 400px;
-    overflow-y: auto;
   }
 }
 </style>

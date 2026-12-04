@@ -8,7 +8,7 @@ const AnalyticsAPI = {
    * 获取访问汇总
    */
   getVisitSummary() {
-    return request<unknown, VisitSummary>({
+    return request<VisitSummary>({
       url: `${ANALYTICS_BASE_URL}/visits/summary`,
       method: "get",
     });
@@ -18,7 +18,7 @@ const AnalyticsAPI = {
    * 获取访问趋势
    */
   getVisitTrend(queryParams: VisitTrendQuery) {
-    return request<unknown, VisitTrend>({
+    return request<VisitTrend>({
       url: `${ANALYTICS_BASE_URL}/visits/trend`,
       method: "get",
       params: queryParams,
@@ -29,7 +29,7 @@ const AnalyticsAPI = {
    * 获取用户汇总
    */
   getUserSummary() {
-    return request<unknown, UserSummary>({
+    return request<UserSummary>({
       url: `${ANALYTICS_BASE_URL}/users/summary`,
       method: "get",
     });

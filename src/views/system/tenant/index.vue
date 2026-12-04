@@ -13,7 +13,7 @@
           </el-form-item>
 
           <el-form-item prop="status" label="状态">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+            <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option label="正常" :value="CommonStatus.ENABLED" />
               <el-option label="禁用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -187,7 +187,7 @@
           label="租户套餐"
           prop="planId"
         >
-          <el-select v-model="formData.planId" placeholder="请选择租户套餐" style="width: 100%">
+          <el-select v-model="formData.planId" placeholder="请选择租户套餐">
             <el-option
               v-for="item in planOptions"
               :key="item.value"
@@ -254,21 +254,16 @@
     <el-dialog
       v-model="tenantPlanSelectVisible"
       title="更换租户套餐"
-      width="520px"
+      width="480px"
       @close="closeTenantPlanSelectDialog"
     >
-      <el-form label-width="90px" class="mb-3">
+      <el-form label-width="100px" class="mb-3">
         <el-form-item label="当前套餐">
           <el-input :model-value="resolvePlanLabel(checkedTenant.planId)" disabled />
         </el-form-item>
 
         <el-form-item label="目标套餐">
-          <el-select
-            v-model="tenantPlanId"
-            placeholder="请选择租户套餐"
-            style="width: 100%"
-            @change="handlePlanChange"
-          >
+          <el-select v-model="tenantPlanId" placeholder="请选择租户套餐" @change="handlePlanChange">
             <el-option
               v-for="item in planOptions"
               :key="item.value"
@@ -279,10 +274,12 @@
         </el-form-item>
       </el-form>
 
-      <div class="mb-3">
-        <div class="mb-2 font-medium">升级场景</div>
-        <div class="mb-3">升级套餐后，将解锁更多功能菜单，需在套餐功能配置中手动启用。</div>
-        <div class="mb-2 font-medium">降级场景（红色 / warning）</div>
+      <div class="tenant-plan-tip">
+        <div class="tenant-plan-tip__title">升级场景</div>
+        <div class="tenant-plan-tip__text">
+          升级套餐后，将解锁更多功能菜单，需在套餐功能配置中手动启用。
+        </div>
+        <div class="tenant-plan-tip__title">降级场景（红色 / warning）</div>
         <el-alert
           type="warning"
           :closable="false"
@@ -309,7 +306,7 @@
     <el-drawer
       v-model="tenantPlanDialogVisible"
       title="套餐功能配置"
-      size="640px"
+      size="min(90vw, 600px)"
       @close="closeTenantPlanDialog"
     >
       <el-alert
@@ -319,9 +316,9 @@
         class="mb-3"
         :title="`当前功能基于「${resolvePlanLabel(tenantPlanId)}」，你可以关闭不需要的功能。如需增加功能，请升级套餐。`"
       />
-      <div class="text-xs text-gray-500 mb-2">仅展示当前套餐包含的功能</div>
+      <div class="tenant-menu-hint">仅展示当前套餐包含的功能</div>
 
-      <el-scrollbar class="h-[60vh]">
+      <el-scrollbar class="tenant-menu-scroll">
         <ElTree
           ref="menuTreeRef"
           node-key="value"
@@ -356,15 +353,8 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ElMessage,
-  ElMessageBox,
-  ElTree,
-  type FormInstance,
-  type FormRules,
-  type TreeNodeData,
-} from "element-plus";
 import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { ElTree, type FormInstance, type FormRules, type TreeNodeData } from "element-plus";
 
 import TenantAPI from "@/api/system/tenant";
 import TenantPlanAPI from "@/api/system/tenant-plan";
@@ -488,7 +478,6 @@ const originalEnabledMenuIds = ref<number[]>([]);
 // 当前可见菜单的默认展开节点（顶级节点全部展开）
 const menuExpandedKeys = computed(() => menuPermOptions.value.map((item) => item.value));
 
-// el-tree 节点属性映射
 const menuTreeProps = {
   children: "children",
   label: "label",
@@ -642,7 +631,7 @@ function closeTenantPlanDialog(): void {
  *
  * @param row 当前租户行
  */
-async function openTenantPlanDialog(row: TenantItem): Promise<void> {
+async function openTenantPlanDialog(row: Partial<TenantItem>): Promise<void> {
   const tenantId = row.id;
   if (tenantId == null || tenantId === "") return;
   if (isPlatformTenantId(tenantId)) return;
@@ -680,7 +669,7 @@ async function openTenantPlanDialog(row: TenantItem): Promise<void> {
  *
  * @param row 当前租户行（可选，复用弹窗上下文时不传）
  */
-async function openTenantCustomizeDialog(row?: TenantItem): Promise<void> {
+async function openTenantCustomizeDialog(row?: Partial<TenantItem>): Promise<void> {
   const tenantId = row?.id ?? checkedTenant.value.id;
   if (!tenantId) return;
   if (isPlatformTenantId(tenantId)) return;
@@ -771,7 +760,7 @@ async function handleTenantPlanSelectSubmit(): Promise<void> {
     ElMessage.success("套餐已更换，请确认租户功能配置");
     checkedTenant.value.planId = tenantPlanId.value;
     tenantPlanSelectVisible.value = false;
-    fetchData();
+    void fetchData();
   } catch {
     ElMessage.error("套餐选择失败");
   } finally {
@@ -817,7 +806,7 @@ async function handleTenantPlanSubmit(): Promise<void> {
 
     ElMessage.success("租户功能配置已更新");
     tenantPlanDialogVisible.value = false;
-    fetchData();
+    void fetchData();
   } catch {
     ElMessage.error("菜单微调失败");
   } finally {
@@ -859,10 +848,7 @@ function closeDialog(): void {
  * 校验并提交租户配置
  */
 const handleSubmit = useDebounceFn(async (): Promise<void> => {
-  const valid = await tenantFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await tenantFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -902,7 +888,7 @@ const handleSubmit = useDebounceFn(async (): Promise<void> => {
     }
 
     closeDialog();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -934,7 +920,7 @@ async function handleDelete(tenantId?: string): Promise<void> {
   try {
     await TenantAPI.deleteByIds(tenantIds);
     ElMessage.success("删除成功");
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -952,7 +938,32 @@ async function fetchPlanOptions(): Promise<void> {
 }
 
 onMounted(() => {
-  fetchData();
-  fetchPlanOptions();
+  void fetchData();
+  void fetchPlanOptions();
 });
 </script>
+
+<style lang="scss" scoped>
+.tenant-plan-tip {
+  margin-bottom: 12px;
+
+  &__title {
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  &__text {
+    margin-bottom: 12px;
+  }
+}
+
+.tenant-menu-hint {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.tenant-menu-scroll {
+  height: 60vh;
+}
+</style>

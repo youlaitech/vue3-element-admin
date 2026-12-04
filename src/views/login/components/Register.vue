@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h3 text-center m-0 mb-20px>{{ t("login.reg") }}</h3>
+    <h3 class="auth-title">{{ t("login.reg") }}</h3>
     <el-form ref="formRef" :model="model" :rules="rules" size="large">
       <!-- 用户名 -->
       <el-form-item prop="username">
@@ -48,7 +48,7 @@
 
       <!-- 验证码 -->
       <el-form-item prop="captchaCode">
-        <div flex items-center gap-10px>
+        <div class="auth-captcha">
           <el-input
             v-model.trim="model.captchaCode"
             :placeholder="t('login.captchaCode')"
@@ -60,16 +60,11 @@
               <div class="i-svg:captcha" />
             </template>
           </el-input>
-          <div cursor-pointer h-44px w-140px flex-center @click="getCaptcha">
+          <div class="auth-captcha__code" @click="getCaptcha">
             <el-icon v-if="codeLoading" class="is-loading" size="20"><Loading /></el-icon>
             <img
               v-else-if="captchaBase64"
-              border-rd-4px
-              w-full
-              h-full
-              block
-              object-cover
-              shadow="[0_0_0_1px_var(--el-border-color)_inset]"
+              class="auth-captcha__img"
               :src="captchaBase64"
               alt="code"
             />
@@ -79,7 +74,7 @@
       </el-form-item>
 
       <el-form-item>
-        <div class="flex-y-center w-full gap-10px">
+        <div class="auth-agree">
           <el-checkbox v-model="isRead">{{ t("login.agree") }}</el-checkbox>
           <el-link type="primary" underline="never">{{ t("login.userAgreement") }}</el-link>
         </div>
@@ -87,18 +82,19 @@
 
       <!-- 注册按钮 -->
       <el-form-item>
-        <el-button :loading="loading" type="success" class="w-full" @click="submit">
+        <el-button :loading="loading" type="success" class="auth-submit" @click="submit">
           {{ t("login.register") }}
         </el-button>
       </el-form-item>
     </el-form>
-    <div flex-center gap-10px>
+    <div class="auth-switch">
       <el-text size="default">{{ t("login.haveAccount") }}</el-text>
       <el-link type="primary" underline="never" @click="toLogin">{{ t("login.login") }}</el-link>
     </div>
   </div>
 </template>
 <script setup lang="ts">
+import { Loading, Lock, User } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import { useI18n } from "vue-i18n";
 import AuthAPI from "@/api/auth";
@@ -106,9 +102,6 @@ import type { LoginRequest } from "@/api/auth";
 
 const { t } = useI18n();
 
-/**
- * 切换登录或注册表单
- */
 const emit = defineEmits(["update:modelValue"]);
 /**
  * 切回登录表单
@@ -169,7 +162,7 @@ const rules = computed(() => {
         trigger: "blur",
       },
       {
-        validator: (_: any, value: string) => {
+        validator: (_: unknown, value: string) => {
           return value === model.value.password;
         },
         trigger: "blur",
@@ -192,7 +185,7 @@ const codeLoading = ref(false);
  */
 function getCaptcha() {
   codeLoading.value = true;
-  AuthAPI.getCaptcha()
+  void AuthAPI.getCaptcha()
     .then((data) => {
       model.value.captchaId = data.captchaId;
       captchaBase64.value = data.captchaBase64;
@@ -218,3 +211,52 @@ const submit = async () => {
   ElMessage.warning("开发中 ...");
 };
 </script>
+
+<style lang="scss" scoped>
+.auth-title {
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+.auth-switch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-captcha {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.auth-captcha__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.auth-captcha__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--el-border-color) inset;
+}
+
+.auth-agree {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+</style>

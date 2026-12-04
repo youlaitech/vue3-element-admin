@@ -1,5 +1,5 @@
 <template>
-  <div class="leftChart">
+  <div class="left-charts">
     <!-- 车辆实时状态 -->
     <RealTimeStatus />
 
@@ -10,6 +10,6 @@
     <RegionalOperation />
   </div>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
 defineOptions({ name: "LeftCharts" });
 </script>

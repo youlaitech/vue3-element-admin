@@ -13,7 +13,7 @@
           </el-form-item>
 
           <el-form-item label="平台" prop="platform">
-            <el-select v-model="params.platform" placeholder="全部" clearable style="width: 140px">
+            <el-select v-model="params.platform" class="w-field-md" placeholder="全部" clearable>
               <el-option
                 v-for="item in platformOptions"
                 :key="item.value"
@@ -24,7 +24,7 @@
           </el-form-item>
 
           <el-form-item label="状态" prop="status">
-            <el-select v-model="params.status" placeholder="全部" clearable style="width: 120px">
+            <el-select v-model="params.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option label="正常" :value="CommonStatus.ENABLED" />
               <el-option label="禁用" :value="CommonStatus.DISABLED" />
             </el-select>
@@ -142,7 +142,7 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="640px"
+      width="600px"
       @close="closeDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -155,7 +155,7 @@
         </el-form-item>
 
         <el-form-item label="平台" prop="platform">
-          <el-select v-model="formData.platform" placeholder="请选择平台" style="width: 100%">
+          <el-select v-model="formData.platform" placeholder="请选择平台">
             <el-option
               v-for="item in platformOptions"
               :key="item.value"
@@ -224,9 +224,9 @@
 </template>
 
 <script setup lang="ts">
-import { useFullscreen } from "@vueuse/core";
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { useFullscreen } from "@vueuse/core";
+import type { FormInstance, FormRules } from "element-plus";
 import { usePageTable, useTableSelection } from "@/composables";
 import AppAPI from "@/api/system/app";
 import type { AppItem, AppForm, AppQuery, AppPlatform } from "@/api/system/app";
@@ -242,7 +242,6 @@ const dataFormRef = ref<FormInstance>();
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
-// 三方平台下拉选项
 const platformOptions: Array<{ value: AppPlatform; label: string }> = [
   { value: "WECHAT_MP", label: "微信公众号" },
   { value: "WECHAT_MINI", label: "微信小程序" },
@@ -358,10 +357,7 @@ async function handleStatusChange(row: AppItem): Promise<void> {
  * 提交应用表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await dataFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await dataFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -375,7 +371,7 @@ async function handleSubmit(): Promise<void> {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -406,13 +402,13 @@ async function handleDelete(id?: string): Promise<void> {
   try {
     await AppAPI.deleteByIds(ids);
     ElMessage.success("删除成功");
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>

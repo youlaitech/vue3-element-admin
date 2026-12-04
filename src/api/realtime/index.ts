@@ -15,7 +15,7 @@ const RealtimeAPI = {
    */
   async createTicket(data: CreateRealtimeTicketRequest): Promise<RealtimeTicketResponse | null> {
     try {
-      return await request<unknown, RealtimeTicketResponse>({
+      return await request<RealtimeTicketResponse>({
         url: `${REALTIME_BASE_URL}/tickets`,
         method: "post",
         data,
@@ -39,7 +39,7 @@ const RealtimeAPI = {
    * 查询当前节点的在线人数快照
    */
   getPresenceSnapshot() {
-    return request<unknown, PresenceSnapshot>({
+    return request<PresenceSnapshot>({
       url: `${REALTIME_BASE_URL}/presence`,
       method: "get",
     });

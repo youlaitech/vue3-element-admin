@@ -9,7 +9,7 @@ const NoticeAPI = {
    * 管理端预览，不改变阅读状态
    */
   getPreview(id: string) {
-    return request<unknown, NoticeDetail>({
+    return request<NoticeDetail>({
       url: `${NOTICE_BASE_URL}/${id}/preview`,
       method: "get",
     });
@@ -18,7 +18,7 @@ const NoticeAPI = {
    * 获取通知公告分页数据
    */
   getPage(queryParams?: NoticeQuery) {
-    return request<unknown, PageResult<NoticeItem>>({
+    return request<PageResult<NoticeItem>>({
       url: NOTICE_BASE_URL,
       method: "get",
       params: queryParams,
@@ -28,7 +28,7 @@ const NoticeAPI = {
    * 获取通知公告表单数据
    */
   getFormData(id: string) {
-    return request<unknown, NoticeForm>({ url: `${NOTICE_BASE_URL}/${id}/form`, method: "get" });
+    return request<NoticeForm>({ url: `${NOTICE_BASE_URL}/${id}/form`, method: "get" });
   },
   /**
    * 添加通知公告
@@ -64,7 +64,7 @@ const NoticeAPI = {
    * 查看通知
    */
   getDetail(id: string) {
-    return request<unknown, NoticeDetail>({
+    return request<NoticeDetail>({
       url: `${NOTICE_BASE_URL}/${id}/detail`,
       method: "get",
     });
@@ -79,7 +79,7 @@ const NoticeAPI = {
    * 获取我的通知分页列表
    */
   getMyNoticePage(queryParams?: NoticeQuery) {
-    return request<unknown, PageResult<NoticeItem>>({
+    return request<PageResult<NoticeItem>>({
       url: `${NOTICE_BASE_URL}/my`,
       method: "get",
       params: queryParams,

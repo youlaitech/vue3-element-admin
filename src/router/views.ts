@@ -37,7 +37,7 @@ function resolveViewAlias(path: string): string {
 }
 
 // 用到 form-create 的视图：动态表单模块本身，以及内嵌表单的业务流程页
-const FORM_VIEW_PATTERN = /^(dynamic-form|workflow)(\/|$)/;
+const FORM_VIEW_PATTERN = /^extensions\/(dynamic-form|workflow)(\/|$)/;
 
 /**
  * 解析组件：支持 system/user 与 system/user/index 两种写法，未命中回退 404
@@ -79,12 +79,12 @@ interface PageComponentNode {
 }
 
 /**
- * 判断页面是否可选；internal 视图与 components 目录不可选
+ * 判断页面是否可选；login、internal 与 components 目录不可选
  */
 function isSelectable(path: string): boolean {
   const segments = path.split("/");
   if (segments.includes("components")) return false;
-  return segments[0] !== "internal";
+  return segments[0] !== "login" && segments[0] !== "internal";
 }
 
 /**

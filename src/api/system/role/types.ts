@@ -13,7 +13,7 @@ export interface RoleQuery extends PageQuery {
  */
 export interface RoleItem {
   /** 角色 ID */
-  id?: string;
+  id: string;
   /** 角色编码 */
   code?: string;
   /** 角色名称 */

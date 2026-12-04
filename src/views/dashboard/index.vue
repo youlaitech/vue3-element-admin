@@ -1,7 +1,7 @@
 <template>
   <div class="dash">
     <section class="dash-header">
-      <div class="card dash-header__card">
+      <div class="dash-card dash-header__card">
         <div class="dash-header__start">
           <div class="dash-avatar">
             <img v-if="userStore.userInfo.avatar" :src="userStore.userInfo.avatar" alt="" />
@@ -17,7 +17,7 @@
             href="https://github.com/youlaitech/vue3-element-admin"
             target="_blank"
             title="GitHub"
-            class="quick-link"
+            class="dash-quick-link"
           >
             <span class="i-svg:github" />
             <span>GitHub</span>
@@ -26,7 +26,7 @@
             href="https://gitee.com/youlaiorg/vue3-element-admin"
             target="_blank"
             title="Gitee"
-            class="quick-link"
+            class="dash-quick-link"
           >
             <span class="i-svg:gitee" />
             <span>Gitee</span>
@@ -35,7 +35,7 @@
             href="https://gitcode.com/youlai/vue3-element-admin"
             target="_blank"
             title="GitCode"
-            class="quick-link"
+            class="dash-quick-link"
           >
             <span class="i-svg:gitcode" />
             <span>GitCode</span>
@@ -44,7 +44,7 @@
             href="https://juejin.cn/post/7228990409909108793"
             target="_blank"
             title="文档"
-            class="quick-link"
+            class="dash-quick-link"
           >
             <el-icon><Document /></el-icon>
             <span>文档</span>
@@ -53,7 +53,7 @@
             href="https://www.bilibili.com/video/BV1eFUuYyEFj"
             target="_blank"
             title="视频"
-            class="quick-link"
+            class="dash-quick-link"
           >
             <el-icon><VideoPlay /></el-icon>
             <span>视频</span>
@@ -63,12 +63,12 @@
     </section>
 
     <section class="dash-stats">
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-card__icon">
+      <div class="dash-stat-grid">
+        <div class="dash-stat-card">
+          <div class="dash-stat-card__icon">
             <el-icon :size="18"><Monitor /></el-icon>
           </div>
-          <div class="stat-card__body">
+          <div class="dash-stat-card__body">
             <el-tooltip
               :content="
                 presence
@@ -76,33 +76,33 @@
                   : '当前节点在线用户，需在线人数查看权限'
               "
             >
-              <span class="stat-card__label">本节点在线用户</span>
+              <span class="dash-stat-card__label">本节点在线用户</span>
             </el-tooltip>
-            <span class="stat-card__num">{{ onlineUserCount ?? "--" }}</span>
+            <span class="dash-stat-card__num">{{ onlineUserCount ?? "--" }}</span>
           </div>
           <span
             :class="[
-              'stat-card__badge',
-              isConnected ? 'stat-card__badge--on' : 'stat-card__badge--off',
+              'dash-stat-card__badge',
+              isConnected ? 'dash-stat-card__badge--on' : 'dash-stat-card__badge--off',
             ]"
           >
             {{ isConnected ? "实时" : "离线" }}
           </span>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-card__icon">
+        <div class="dash-stat-card">
+          <div class="dash-stat-card__icon">
             <el-icon :size="18"><User /></el-icon>
           </div>
-          <div class="stat-card__body">
-            <span class="stat-card__label">今日访客</span>
-            <span class="stat-card__num">{{ fmt(displayTransitionUvCount) }}</span>
+          <div class="dash-stat-card__body">
+            <span class="dash-stat-card__label">今日访客</span>
+            <span class="dash-stat-card__num">{{ fmt(displayTransitionUvCount) }}</span>
           </div>
           <span
             v-if="uvGrowthText !== '--'"
             :class="[
-              'stat-card__trend',
-              uvIsUp ? 'stat-card__trend--success' : 'stat-card__trend--danger',
+              'dash-stat-card__trend',
+              uvIsUp ? 'dash-stat-card__trend--success' : 'dash-stat-card__trend--danger',
             ]"
           >
             <el-icon :size="12">
@@ -113,19 +113,19 @@
           </span>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-card__icon">
+        <div class="dash-stat-card">
+          <div class="dash-stat-card__icon">
             <el-icon :size="18"><Document /></el-icon>
           </div>
-          <div class="stat-card__body">
-            <span class="stat-card__label">今日浏览量</span>
-            <span class="stat-card__num">{{ fmt(displayTransitionPvCount) }}</span>
+          <div class="dash-stat-card__body">
+            <span class="dash-stat-card__label">今日浏览量</span>
+            <span class="dash-stat-card__num">{{ fmt(displayTransitionPvCount) }}</span>
           </div>
           <span
             v-if="pvGrowthText !== '--'"
             :class="[
-              'stat-card__trend',
-              pvIsUp ? 'stat-card__trend--success' : 'stat-card__trend--danger',
+              'dash-stat-card__trend',
+              pvIsUp ? 'dash-stat-card__trend--success' : 'dash-stat-card__trend--danger',
             ]"
           >
             <el-icon :size="12">
@@ -136,54 +136,60 @@
           </span>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-card__icon">
+        <div class="dash-stat-card">
+          <div class="dash-stat-card__icon">
             <el-icon :size="18"><Avatar /></el-icon>
           </div>
-          <div class="stat-card__body">
-            <span class="stat-card__label">系统用户</span>
-            <span class="stat-card__num">{{ userSummary ? fmt(userSummary.total) : "--" }}</span>
+          <div class="dash-stat-card__body">
+            <span class="dash-stat-card__label">系统用户</span>
+            <span class="dash-stat-card__num">
+              {{ userSummary ? fmt(userSummary.total) : "--" }}
+            </span>
           </div>
         </div>
       </div>
     </section>
 
     <section class="dash-chart">
-      <div class="card dash-chart__trend">
-        <div class="card__head">
-          <h3 class="card__title">访问趋势</h3>
+      <div class="dash-card dash-chart__trend">
+        <div class="dash-card__head">
+          <h3 class="dash-card__title">访问趋势</h3>
           <el-segmented v-model="visitTrendDateRange" :options="visitTrendRangeOptions" />
         </div>
-        <div class="card__body card__body--chart">
+        <div class="dash-card__body dash-card__body--chart">
           <ECharts :options="visitTrendChartOptions" height="240px" />
         </div>
       </div>
 
-      <div class="card dash-chart__overview">
-        <div class="card__head">
-          <h3 class="card__title">待办概览</h3>
+      <div class="dash-card dash-chart__overview">
+        <div class="dash-card__head">
+          <h3 class="dash-card__title">待办概览</h3>
           <el-tag type="primary" size="small" effect="plain">5 项待处理</el-tag>
         </div>
-        <div class="card__body overview-card">
-          <div class="overview-summary">
-            <div v-for="item in todoSummaryItems" :key="item.label" class="overview-summary__item">
-              <span class="overview-summary__label">{{ item.label }}</span>
-              <strong class="overview-summary__value">{{ item.value }}</strong>
+        <div class="dash-card__body dash-overview-card">
+          <div class="dash-overview-summary">
+            <div
+              v-for="item in todoSummaryItems"
+              :key="item.label"
+              class="dash-overview-summary__item"
+            >
+              <span class="dash-overview-summary__label">{{ item.label }}</span>
+              <strong class="dash-overview-summary__value">{{ item.value }}</strong>
             </div>
           </div>
-          <div class="overview-bars">
+          <div class="dash-overview-bars">
             <div
               v-for="item in todoOverviewItems"
               :key="item.label"
-              class="overview-bars__item"
+              class="dash-overview-bars__item"
               :style="{ '--overview-percent': `${item.percent}%` }"
             >
-              <div class="overview-bars__meta">
-                <span class="overview-bars__label">{{ item.label }}</span>
-                <span class="overview-bars__value">{{ item.value }} 项</span>
+              <div class="dash-overview-bars__meta">
+                <span class="dash-overview-bars__label">{{ item.label }}</span>
+                <span class="dash-overview-bars__value">{{ item.value }} 项</span>
               </div>
-              <span class="overview-bars__track">
-                <span class="overview-bars__bar" />
+              <span class="dash-overview-bars__track">
+                <span class="dash-overview-bars__bar" />
               </span>
             </div>
           </div>
@@ -192,42 +198,42 @@
     </section>
 
     <section class="dash-bottom">
-      <div class="card">
-        <div class="card__head">
-          <h3 class="card__title">待办事项</h3>
-          <span class="card__count">5 项</span>
+      <div class="dash-card">
+        <div class="dash-card__head">
+          <h3 class="dash-card__title">待办事项</h3>
+          <span class="dash-card__count">5 项</span>
         </div>
-        <div class="card__body">
+        <div class="dash-card__body">
           <div
             v-for="todo in todoItems"
             :key="todo.id"
-            class="todo-row"
-            :class="{ 'todo-row--done': todo.done }"
+            class="dash-todo-row"
+            :class="{ 'dash-todo-row--done': todo.done }"
           >
             <el-icon
               :size="16"
-              :class="todo.done ? 'todo-row__icon--done' : 'todo-row__icon--pending'"
+              :class="todo.done ? 'dash-todo-row__icon--done' : 'dash-todo-row__icon--pending'"
             >
               <CircleCheck v-if="todo.done" />
               <Clock v-else />
             </el-icon>
-            <span class="todo-row__title">{{ todo.title }}</span>
-            <span class="todo-row__tag">{{ todo.tag }}</span>
-            <span class="todo-row__time">{{ todo.time }}</span>
+            <span class="dash-todo-row__title">{{ todo.title }}</span>
+            <span class="dash-todo-row__tag">{{ todo.tag }}</span>
+            <span class="dash-todo-row__time">{{ todo.time }}</span>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card__head">
-          <h3 class="card__title">系统动态</h3>
+      <div class="dash-card">
+        <div class="dash-card__head">
+          <h3 class="dash-card__title">系统动态</h3>
         </div>
-        <div class="card__body card__body--scroll">
-          <div class="feed">
-            <div v-for="item in activities" :key="item.id" class="feed__item">
-              <span class="feed__dot" />
-              <span class="feed__text">{{ item.content }}</span>
-              <span class="feed__time">{{ item.time }}</span>
+        <div class="dash-card__body dash-card__body--scroll">
+          <div class="dash-feed">
+            <div v-for="item in activities" :key="item.id" class="dash-feed__item">
+              <span class="dash-feed__dot" />
+              <span class="dash-feed__text">{{ item.content }}</span>
+              <span class="dash-feed__time">{{ item.time }}</span>
             </div>
           </div>
         </div>
@@ -237,6 +243,17 @@
 </template>
 
 <script setup lang="ts">
+import {
+  ArrowDownBold,
+  ArrowUpBold,
+  Avatar,
+  CircleCheck,
+  Clock,
+  Document,
+  Monitor,
+  User,
+  VideoPlay,
+} from "@element-plus/icons-vue";
 defineOptions({ name: "Dashboard", inheritAttrs: false });
 
 import { dayjs } from "element-plus";
@@ -247,17 +264,6 @@ import { useUserStore } from "@/stores/user";
 import { useSettingsStore } from "@/stores/settings";
 import { formatGrowthRate } from "@/utils";
 import { useTransition } from "@vueuse/core";
-import {
-  User,
-  Avatar,
-  Monitor,
-  ArrowUpBold,
-  ArrowDownBold,
-  Clock,
-  CircleCheck,
-  Document,
-  VideoPlay,
-} from "@element-plus/icons-vue";
 import { useOnlineUserCount } from "./composables/useOnlineUserCount";
 
 const userStore = useUserStore();
@@ -454,7 +460,7 @@ function colorWithAlpha(color: string, alpha: number) {
  * 拉取访问概览数据
  */
 function fetchVisitSummary() {
-  AnalyticsAPI.getVisitSummary().then((d) => {
+  void AnalyticsAPI.getVisitSummary().then((d) => {
     visitSummary.value = d;
   });
 }
@@ -466,7 +472,7 @@ function fetchVisitTrend() {
   const s = dayjs()
     .subtract(visitTrendDateRange.value - 1, "day")
     .toDate();
-  AnalyticsAPI.getVisitTrend({
+  void AnalyticsAPI.getVisitTrend({
     startDate: dayjs(s).format("YYYY-MM-DD"),
     endDate: dayjs(new Date()).format("YYYY-MM-DD"),
   }).then((d) => {
@@ -760,7 +766,7 @@ $pad: var(--page-padding);
 }
 
 // Quick links
-.quick-link {
+.dash-quick-link {
   display: inline-flex;
   gap: 6px;
   align-items: center;
@@ -796,13 +802,13 @@ $pad: var(--page-padding);
 }
 
 // Stat cards：图标 + 指标 + 状态，单行结构
-.stat-grid {
+.dash-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: $gap;
 }
 
-.stat-card {
+.dash-stat-card {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -855,10 +861,6 @@ $pad: var(--page-padding);
     &--on {
       color: var(--el-color-success);
     }
-
-    &--off {
-      color: var(--el-text-color-secondary);
-    }
   }
 
   &__trend {
@@ -881,7 +883,7 @@ $pad: var(--page-padding);
 }
 
 // Generic card
-.card {
+.dash-card {
   display: flex;
   flex-direction: column;
   @extend %card;
@@ -938,7 +940,7 @@ $pad: var(--page-padding);
   min-width: 0;
 }
 
-.overview-card {
+.dash-overview-card {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -946,7 +948,7 @@ $pad: var(--page-padding);
   min-height: 0;
 }
 
-.overview-bars {
+.dash-overview-bars {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1002,7 +1004,7 @@ $pad: var(--page-padding);
   }
 }
 
-.overview-summary {
+.dash-overview-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
@@ -1029,11 +1031,11 @@ $pad: var(--page-padding);
       border-left: 1px solid var(--border-color);
     }
 
-    &:nth-child(2) .overview-summary__value {
+    &:nth-child(2) .dash-overview-summary__value {
       color: var(--el-color-warning);
     }
 
-    &:nth-child(3) .overview-summary__value {
+    &:nth-child(3) .dash-overview-summary__value {
       color: var(--el-color-success);
     }
   }
@@ -1063,7 +1065,7 @@ $pad: var(--page-padding);
 }
 
 // Todo rows
-.todo-row {
+.dash-todo-row {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1074,7 +1076,7 @@ $pad: var(--page-padding);
   }
 
   &--done {
-    .todo-row__title {
+    .dash-todo-row__title {
       color: var(--el-text-color-placeholder);
       text-decoration: line-through;
     }
@@ -1117,7 +1119,7 @@ $pad: var(--page-padding);
 }
 
 // Activity feed
-.feed {
+.dash-feed {
   display: flex;
   flex-direction: column;
   padding: 10px 20px 16px;
@@ -1173,7 +1175,7 @@ $pad: var(--page-padding);
 
 // Responsive
 @media (max-width: 1200px) {
-  .stat-grid {
+  .dash-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dash-header__card {
@@ -1202,7 +1204,7 @@ $pad: var(--page-padding);
     padding: 12px;
   }
 
-  .stat-grid {
+  .dash-stat-grid {
     grid-template-columns: 1fr;
   }
 }

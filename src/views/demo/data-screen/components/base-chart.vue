@@ -1,15 +1,5 @@
 <template>
-  <div
-    v-if="border"
-    rounded="[4px]"
-    p-x-2
-    p-y-3
-    wh-full
-    relative
-    z-90
-    class="border border-[#2E6099] charts-bg"
-    flex="~ col"
-  >
+  <div v-if="border" class="charts-bg charts-bg--framed">
     <!-- 边框装饰 -->
     <div
       v-for="item in 4"
@@ -18,13 +8,13 @@
       :style="{ borderColor: ornamentalColor }"
     />
     <slot name="before"></slot>
-    <div ref="chart" wh-full />
+    <div ref="chart" class="base-chart__canvas" />
     <slot name="after"></slot>
   </div>
-  <div v-else ref="chart" wh-full />
+  <div v-else ref="chart" class="base-chart__canvas" />
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useTemplateRef } from "vue";
 
 /** 核心类型 */
@@ -91,9 +81,7 @@ const {
   ornamentalColor: { type: String },
 });
 
-/**
- * 图表初始化完成后回传实例
- */
+// 图表初始化完成后回传实例
 const emit = defineEmits<{
   (e: "onload", v: EChartsType): void;
 }>();
@@ -150,8 +138,25 @@ defineExpose({
 });
 </script>
 <style lang="scss" scoped>
+.base-chart__canvas {
+  width: 100%;
+  height: 100%;
+}
+
 .charts-bg {
   background: rgb(0 24 106 / 40%) url("../assets/images/line.webp");
+}
+
+.charts-bg--framed {
+  position: relative;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px 8px;
+  border: 1px solid #2e6099;
+  border-radius: 4px;
 }
 
 .ornamental {

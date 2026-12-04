@@ -18,7 +18,7 @@
 
     <el-dialog
       v-model="visible"
-      width="720px"
+      width="760px"
       :close-on-click-modal="true"
       :show-close="false"
       @close="close"
@@ -141,7 +141,7 @@ const handleInputKeydown: (evt: KeyboardEvent | Event) => void = (evt) => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .command-palette-trigger {
   display: flex;
   gap: 8px;

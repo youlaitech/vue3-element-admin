@@ -27,7 +27,7 @@ const AuthAPI = {
       ...(typeof data.tenantId !== "undefined" && { tenantId: data.tenantId }),
     };
 
-    return request<unknown, LoginResult>({
+    return request<LoginResult>({
       url: `${AUTH_BASE_URL}/login`,
       method: "post",
       data: payload,
@@ -40,7 +40,7 @@ const AuthAPI = {
    * 获取验证码图片
    */
   getCaptcha() {
-    return request<unknown, CaptchaInfo>({
+    return request<CaptchaInfo>({
       url: `${AUTH_BASE_URL}/captcha`,
       method: "get",
       // 残留过期令牌会让白名单接口 401，登录页取不到验证码
@@ -54,7 +54,7 @@ const AuthAPI = {
    * 统一认证登录额外返回认证中心登出地址，普通登录返回 null
    */
   logout() {
-    return request<unknown, { logoutUrl: string | null }>({
+    return request<{ logoutUrl: string | null }>({
       url: `${AUTH_BASE_URL}/logout`,
       method: "delete",
     });
@@ -64,7 +64,7 @@ const AuthAPI = {
    * 切换租户并重新签发令牌
    */
   switchTenant(tenantId: number) {
-    return request<unknown, LoginResult>({
+    return request<LoginResult>({
       url: `${AUTH_BASE_URL}/switch-tenant`,
       method: "post",
       silentErrorStatuses: [404, 405, 501],
@@ -76,7 +76,7 @@ const AuthAPI = {
    * 用刷新令牌换取新的访问令牌
    */
   refreshToken(refreshToken: string) {
-    return request<unknown, LoginResult>({
+    return request<LoginResult>({
       url: `${AUTH_BASE_URL}/refresh-token`,
       method: "post",
       data: { refreshToken },
@@ -88,7 +88,7 @@ const AuthAPI = {
    * 生成扫码登录票据
    */
   generateQrCode(): Promise<QrCodeGenerateResult> {
-    return request<unknown, QrCodeGenerateResult>({
+    return request<QrCodeGenerateResult>({
       url: `${AUTH_BASE_URL}/qr-code/generate`,
       method: "post",
       anonymous: true,
@@ -99,7 +99,7 @@ const AuthAPI = {
    * 轮询扫码登录状态
    */
   getQrCodeStatus(ticket: string): Promise<QrCodeStatusResult> {
-    return request<unknown, QrCodeStatusResult>({
+    return request<QrCodeStatusResult>({
       url: `${AUTH_BASE_URL}/qr-code/status`,
       method: "get",
       params: { ticket },
@@ -111,7 +111,7 @@ const AuthAPI = {
    * 用票据换取登录令牌
    */
   qrLogin(ticket: string): Promise<LoginResult> {
-    return request<unknown, LoginResult>({
+    return request<LoginResult>({
       url: `${AUTH_BASE_URL}/qr-code/login`,
       method: "post",
       data: { ticket },
@@ -123,7 +123,7 @@ const AuthAPI = {
    * 用 OIDC 登录票据换取本地令牌
    */
   exchangeOidcTicket(ticket: string): Promise<LoginResult> {
-    return request<unknown, LoginResult>({
+    return request<LoginResult>({
       url: `${AUTH_BASE_URL}/oidc/tickets/exchange`,
       method: "post",
       data: { ticket },

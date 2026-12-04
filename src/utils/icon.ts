@@ -1,4 +1,4 @@
-import * as ElementPlusIconsVue from "@element-plus/icons-vue";
+import { getEpIconNames } from "@/utils/ep-icons";
 
 /**
  * 本地 SVG 图标名
@@ -9,14 +9,6 @@ import * as ElementPlusIconsVue from "@element-plus/icons-vue";
 export const svgIconNames: string[] = Object.keys(import.meta.glob("../assets/icons/*.svg")).map(
   (path) => path.replace(/.*\/(.*)\.svg$/, "$1"),
 );
-
-/**
- * Element Plus 图标名
- *
- * @description
- * 存入菜单时需加 el-icon- 前缀
- */
-export const elementIconNames: string[] = Object.keys(ElementPlusIconsVue);
 
 /**
  * 按候选词匹配图标名
@@ -46,7 +38,7 @@ function pickIcon(iconNames: string[], keywords: string[], loose: boolean): stri
  * @param keywords 图标关键词，按贴切程度排列
  * @returns 命中的图标名，未命中返回空串
  */
-export function matchIcon(keywords: string[]): string {
+export async function matchIcon(keywords: string[]): Promise<string> {
   const candidates = keywords
     .filter(Boolean)
     .map((keyword) =>
@@ -66,6 +58,7 @@ export function matchIcon(keywords: string[]): string {
    * Element 图标名为大驼峰，比较前去掉关键词里的连字符
    */
   const elementKeys = candidates.map((keyword) => keyword.replace(/-/g, ""));
+  const elementIconNames = await getEpIconNames();
 
   const element = pickIcon(elementIconNames, elementKeys, false);
   if (element) return `el-icon-${element}`;

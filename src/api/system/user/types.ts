@@ -97,7 +97,7 @@ export interface UserForm {
  */
 export interface UserProfileDetail {
   /** 用户 ID */
-  id?: string;
+  id: string;
   /** 用户名 */
   username?: string;
   /** 用户昵称 */

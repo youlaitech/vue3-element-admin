@@ -164,6 +164,9 @@ npx skills add https://github.com/youlaitech/youlai-skills --skill vue3-element-
 | 提交规范 | [Husky + Lint-staged + Commitlint + Commitizen + cz-git 配置 Git 提交规范](https://youlai.blog.csdn.net/article/details/145615236) |
 | 接口文档 | [https://www.apifox.cn](https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5) |
 
+> **类型声明快照**：`types/auto-imports.d.ts` 与 `types/components.d.ts` 关闭了自动生成（`dts: false`），采用手工维护快照入库，避免多人协作时插件重写文件产生提交噪音；新增/删除全局组件时请同步更新并一起提交。详见[目录结构 · 类型声明文件](https://www.youlai.tech/docs/element/guide/directory-structure.html)。
+
+
 ## 项目部署
 
 执行 `pnpm run build` 打包生成 `dist` 目录，上传至服务器并配置 Nginx 反向代理。

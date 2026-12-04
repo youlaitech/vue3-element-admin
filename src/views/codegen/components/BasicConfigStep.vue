@@ -7,7 +7,7 @@
         <span class="section-title">表信息</span>
         <span class="section-subtitle">数据库表名与业务映射</span>
       </div>
-      <el-form :model="formData" :rules="rules" :label-width="100" class="config-form">
+      <el-form :model="formData" :rules="rules" label-width="100px" class="config-form">
         <el-row :gutter="24">
           <el-col :span="12">
             <el-form-item label="表名" prop="tableName">
@@ -38,7 +38,7 @@
         <span class="section-title">包信息</span>
         <span class="section-subtitle">Java 包结构与模块划分</span>
       </div>
-      <el-form :model="formData" :rules="rules" :label-width="100" class="config-form">
+      <el-form :model="formData" :rules="rules" label-width="100px" class="config-form">
         <el-row :gutter="24">
           <el-col :span="12">
             <el-form-item label="主包名" prop="packageName">
@@ -73,7 +73,7 @@
         ref="formRef"
         :model="formData"
         :rules="rules"
-        :label-width="100"
+        label-width="100px"
         class="config-form"
       >
         <el-row :gutter="24">
@@ -125,7 +125,7 @@
           <el-col :span="12">
             <el-form-item>
               <template #label>
-                <div class="flex items-center gap-2">
+                <div class="codegen-label">
                   <span>上级菜单</span>
                   <el-tooltip effect="dark" placement="top">
                     <template #content>
@@ -135,7 +135,7 @@
                         注意：生成菜单后需分配权限给角色，否则菜单将无法显示。
                       </div>
                     </template>
-                    <el-icon class="cursor-pointer text-gray-400 hover:text-primary">
+                    <el-icon class="codegen-label__hint">
                       <QuestionFilled />
                     </el-icon>
                   </el-tooltip>
@@ -159,14 +159,26 @@
 </template>
 
 <script setup lang="ts">
+import {
+  Box,
+  Coin,
+  Collection,
+  Delete,
+  Document,
+  DocumentChecked,
+  Folder,
+  MagicStick,
+  OfficeBuilding,
+  QuestionFilled,
+  SetUp,
+  User,
+} from "@element-plus/icons-vue";
 import type { GenConfigForm } from "@/api/codegen";
 import type { OptionItem } from "@/api/common";
 
 const formData = defineModel<GenConfigForm>({ required: true });
 
-/**
- * 代码生成基础配置步骤
- */
+// 代码生成基础配置步骤
 defineProps<{
   menuOptions: OptionItem[];
 }>();
@@ -199,7 +211,22 @@ async function validate(): Promise<boolean> {
 defineExpose({ validate });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+.codegen-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.codegen-label__hint {
+  color: var(--el-text-color-placeholder);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
+
 .basic-config-step {
   padding: 8px;
 
@@ -246,11 +273,8 @@ defineExpose({ validate });
       color: var(--el-text-color-secondary);
     }
 
-    // 与默认输入框高度对齐，之前 10px 内边距把按钮撑得比输入框高
+    // 单选按钮内边距与默认输入框高度一致
     :deep(.el-radio-button__inner) {
-      display: inline-flex;
-      gap: 4px;
-      align-items: center;
       padding: 6px 14px;
     }
   }

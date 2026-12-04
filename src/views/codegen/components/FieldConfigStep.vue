@@ -26,8 +26,8 @@
           只看 AI 改动（{{ aiChangedCount }}）
         </el-checkbox>
         <el-divider v-if="aiChangedCount" direction="vertical" />
-        <span class="text-sm text-gray-500">批量:</span>
-        <el-dropdown @command="(cmd: any) => bulkSet(cmd.key, cmd.value)">
+        <span class="field-config__bulk-label">批量:</span>
+        <el-dropdown @command="(cmd: BulkCommand) => bulkSet(cmd.key, cmd.value)">
           <el-button size="small" type="primary" plain>
             <el-icon><Search /></el-icon>
             查询
@@ -43,7 +43,7 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <el-dropdown @command="(cmd: any) => bulkSet(cmd.key, cmd.value)">
+        <el-dropdown @command="(cmd: BulkCommand) => bulkSet(cmd.key, cmd.value)">
           <el-button size="small" type="success" plain>
             <el-icon><List /></el-icon>
             列表
@@ -57,7 +57,7 @@
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <el-dropdown @command="(cmd: any) => bulkSet(cmd.key, cmd.value)">
+        <el-dropdown @command="(cmd: BulkCommand) => bulkSet(cmd.key, cmd.value)">
           <el-button size="small" type="warning" plain>
             <el-icon><EditPen /></el-icon>
             表单
@@ -86,7 +86,7 @@
             'is-located': locatedColumn === row.columnName,
           }"
         >
-          <el-icon class="sortable-handle cursor-move text-gray-400 hover:text-primary">
+          <el-icon class="sortable-handle field-config__drag">
             <Rank />
           </el-icon>
           <span class="field-column" :title="row.columnName">{{ row.columnName }}</span>
@@ -194,7 +194,9 @@
 </template>
 
 <script setup lang="ts">
+import { EditPen, List, Rank, Search } from "@element-plus/icons-vue";
 import Sortable from "sortablejs";
+import type { SortableEvent } from "sortablejs";
 import { FormTypeEnum, QueryTypeEnum } from "@/enums/codegen";
 import type { GenConfigForm } from "@/api/codegen";
 import type { OptionItem } from "@/api/common";
@@ -202,9 +204,7 @@ import type { AiChangeItem } from "../composables/useAiFillDiff";
 
 const formData = defineModel<GenConfigForm>({ required: true });
 
-/**
- * 代码生成字段配置步骤
- */
+// 代码生成字段配置步骤
 const props = defineProps<{
   loading: boolean;
   loadingText: string;
@@ -214,6 +214,9 @@ const props = defineProps<{
 }>();
 
 type FieldConfig = NonNullable<GenConfigForm["fieldConfigs"]>[number];
+
+// 批量设置命令
+type BulkCommand = { key: "isShowInQuery" | "isShowInList" | "isShowInForm"; value: 0 | 1 };
 
 const formTypeOptions: Record<string, OptionItem> = FormTypeEnum;
 const queryTypeOptions: Record<string, OptionItem> = QueryTypeEnum;
@@ -295,7 +298,7 @@ watch(onlyAiChanged, (only) => {
   if (only) {
     destroySort();
   } else {
-    nextTick(() => initSort());
+    void nextTick(() => initSort());
   }
 });
 
@@ -324,7 +327,7 @@ function initSort() {
     ghostClass: "sortable-ghost",
     handle: ".sortable-handle",
     easing: "cubic-bezier(1, 0, 0, 1)",
-    onEnd: (evt: any) => {
+    onEnd: (evt: SortableEvent) => {
       const { oldIndex, newIndex } = evt;
       if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return;
       const list = formData.value?.fieldConfigs || [];
@@ -357,7 +360,21 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+.field-config__bulk-label {
+  font-size: 14px;
+  color: var(--el-text-color-regular);
+}
+
+.field-config__drag {
+  color: var(--el-text-color-placeholder);
+  cursor: move;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
+
 .field-config-step {
   .stats-bar {
     display: flex;

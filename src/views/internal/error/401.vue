@@ -25,6 +25,6 @@ const router = useRouter();
  * 回到首页，避免继续停留在无权限路由
  */
 function goHome() {
-  router.push("/");
+  void router.push("/");
 }
 </script>

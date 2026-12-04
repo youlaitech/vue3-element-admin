@@ -63,7 +63,7 @@ const DictAPI = {
    * 字典分页列表
    */
   getPage(queryParams: DictTypeQuery) {
-    return request<unknown, PageResult<DictTypeItem>>({
+    return request<PageResult<DictTypeItem>>({
       url: DICT_BASE_URL,
       method: "get",
       params: queryParams,
@@ -73,13 +73,13 @@ const DictAPI = {
    * 字典列表
    */
   getList() {
-    return request<unknown, OptionItem[]>({ url: `${DICT_BASE_URL}/options`, method: "get" });
+    return request<OptionItem[]>({ url: `${DICT_BASE_URL}/options`, method: "get" });
   },
   /**
    * 字典表单数据
    */
   getFormData(id: string) {
-    return request<unknown, DictTypeForm>({ url: `${DICT_BASE_URL}/${id}/form`, method: "get" });
+    return request<DictTypeForm>({ url: `${DICT_BASE_URL}/${id}/form`, method: "get" });
   },
   /**
    * 新增字典
@@ -105,7 +105,7 @@ const DictAPI = {
    * 获取字典项分页列表
    */
   getDictItemPage(dictCode: string, queryParams: DictItemQuery) {
-    return request<unknown, PageResult<DictItem>>({
+    return request<PageResult<DictItem>>({
       url: `${DICT_BASE_URL}/${dictCode}/items`,
       method: "get",
       params: queryParams,
@@ -118,7 +118,7 @@ const DictAPI = {
    * 获取字典项列表
    */
   getDictItems(dictCode: string) {
-    return request<unknown, DictItemOption[]>({
+    return request<DictItemOption[]>({
       url: `${DICT_BASE_URL}/${dictCode}/items/options`,
       method: "get",
     }).then((items) => (items ?? []).map(normalizeDictTagType));
@@ -137,7 +137,7 @@ const DictAPI = {
    * 获取字典项表单数据
    */
   getDictItemFormData(dictCode: string, id: string) {
-    return request<unknown, DictItemForm>({
+    return request<DictItemForm>({
       url: `${DICT_BASE_URL}/${dictCode}/items/${id}/form`,
       method: "get",
     }).then(normalizeDictTagType);

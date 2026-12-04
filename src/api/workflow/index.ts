@@ -30,7 +30,7 @@ const ModelAPI = {
    * 流程模型分页列表
    */
   getPage(queryParams: WorkflowModelQuery) {
-    return request<unknown, PageResult<WorkflowModelItem>>({
+    return request<PageResult<WorkflowModelItem>>({
       url: `${WORKFLOW_BASE_URL}/models`,
       method: "get",
       params: queryParams,
@@ -58,7 +58,7 @@ const ModelAPI = {
    * 获取模型 BPMN XML（设计器回显）
    */
   getXml(modelId: string) {
-    return request<unknown, { xml: string }>({
+    return request<{ xml: string }>({
       url: `${WORKFLOW_BASE_URL}/models/${modelId}/xml`,
       method: "get",
     });
@@ -95,7 +95,7 @@ const DefinitionAPI = {
    * 可发起流程列表（发起页下拉数据源）
    */
   listStartable() {
-    return request<unknown, StartableProcessItem[]>({
+    return request<StartableProcessItem[]>({
       url: `${WORKFLOW_BASE_URL}/definitions/startable`,
       method: "get",
     });
@@ -104,7 +104,7 @@ const DefinitionAPI = {
    * 流程审批阶段预览（发起页/审批弹窗展示流程走向与各环节办理人）
    */
   listStages(definitionId: string) {
-    return request<unknown, ProcessStageItem[]>({
+    return request<ProcessStageItem[]>({
       url: `${WORKFLOW_BASE_URL}/definitions/${definitionId}/stages`,
       method: "get",
     });
@@ -113,7 +113,7 @@ const DefinitionAPI = {
    * 获取流程定义 BPMN XML（流程图查看）
    */
   getXml(definitionId: string) {
-    return request<unknown, { xml: string }>({
+    return request<{ xml: string }>({
       url: `${WORKFLOW_BASE_URL}/definitions/${definitionId}/xml`,
       method: "get",
     });
@@ -138,7 +138,7 @@ const InstanceAPI = {
    * 发起流程（返回流程实例 ID）
    */
   start(data: StartProcessFormData) {
-    return request<unknown, string>({
+    return request<string>({
       url: `${WORKFLOW_BASE_URL}/instances`,
       method: "post",
       data,
@@ -148,7 +148,7 @@ const InstanceAPI = {
    * 我的流程分页列表
    */
   getPage(queryParams: WorkflowInstanceQuery) {
-    return request<unknown, PageResult<WorkflowInstanceItem>>({
+    return request<PageResult<WorkflowInstanceItem>>({
       url: `${WORKFLOW_BASE_URL}/instances`,
       method: "get",
       params: queryParams,
@@ -158,7 +158,7 @@ const InstanceAPI = {
    * 获取流程图数据（节点高亮）
    */
   getDiagram(instanceId: string) {
-    return request<unknown, ProcessDiagramData>({
+    return request<ProcessDiagramData>({
       url: `${WORKFLOW_BASE_URL}/instances/${instanceId}/diagram`,
       method: "get",
     });
@@ -167,7 +167,7 @@ const InstanceAPI = {
    * 获取流程实例详情
    */
   getDetail(instanceId: string) {
-    return request<unknown, InstanceDetailData>({
+    return request<InstanceDetailData>({
       url: `${WORKFLOW_BASE_URL}/instances/${instanceId}`,
       method: "get",
     });
@@ -198,7 +198,7 @@ const TaskAPI = {
    * 待办任务分页列表
    */
   getTodoPage(queryParams: WorkflowTaskQuery) {
-    return request<unknown, PageResult<TodoTaskItem>>({
+    return request<PageResult<TodoTaskItem>>({
       url: `${WORKFLOW_BASE_URL}/tasks/todo`,
       method: "get",
       params: queryParams,
@@ -208,7 +208,7 @@ const TaskAPI = {
    * 已办任务分页列表
    */
   getDonePage(queryParams: WorkflowTaskQuery) {
-    return request<unknown, PageResult<DoneTaskItem>>({
+    return request<PageResult<DoneTaskItem>>({
       url: `${WORKFLOW_BASE_URL}/tasks/done`,
       method: "get",
       params: queryParams,
@@ -218,7 +218,7 @@ const TaskAPI = {
    * 获取待办任务详情（发起表单回显 + 审批记录）
    */
   getDetail(taskId: string) {
-    return request<unknown, TaskDetailData>({
+    return request<TaskDetailData>({
       url: `${WORKFLOW_BASE_URL}/tasks/${taskId}`,
       method: "get",
     });
@@ -227,7 +227,7 @@ const TaskAPI = {
    * AI 生成任务审批摘要（未开启 AI 时接口不存在）
    */
   aiSummary(taskId: string) {
-    return request<unknown, string>({
+    return request<string>({
       url: `${WORKFLOW_BASE_URL}/tasks/${taskId}/ai-summary`,
       method: "post",
     });
@@ -236,7 +236,7 @@ const TaskAPI = {
    * 获取驳回目标节点列表
    */
   listRejectTargets(taskId: string) {
-    return request<unknown, RejectTargetItem[]>({
+    return request<RejectTargetItem[]>({
       url: `${WORKFLOW_BASE_URL}/tasks/${taskId}/reject-targets`,
       method: "get",
     });

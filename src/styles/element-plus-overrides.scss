@@ -315,6 +315,13 @@
   border-radius: var(--radius-control);
 }
 
+// 图标与文字的按钮内容改用弹性布局垂直居中
+.el-radio-button__inner {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
 .el-tree {
   --el-tree-node-hover-bg-color: var(--el-color-primary-light-9);
 
@@ -372,6 +379,14 @@
   .el-drawer__footer {
     padding: 16px 24px;
     border-top: 1px solid var(--border-color);
+  }
+}
+
+// 配置复制弹窗的内容区超长时滚动，避免长配置把弹窗顶出视口
+.copy-config-dialog {
+  .el-message-box__content {
+    max-height: 400px;
+    overflow-y: auto;
   }
 }
 

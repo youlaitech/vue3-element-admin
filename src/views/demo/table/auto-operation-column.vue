@@ -2,7 +2,7 @@
 <template>
   <div class="page-container">
     <el-button
-      class="mb-10"
+      class="demo-source"
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/table/auto-operation-column.vue"
       target="_blank"
@@ -10,16 +10,16 @@
       type="info"
       size="small"
     >
-      <el-icon class="mr-1"><Link /></el-icon>
+      <el-icon class="demo-source__icon"><Link /></el-icon>
       示例源码
     </el-button>
 
     <div>
       <h3>自适应表格操作栏</h3>
-      <div class="text-14px color-#999">
+      <div class="table-demo__desc">
         该组件适用于含有操作列的表格。在某些情况下，按钮可能需要根据数据状态或其他条件动态展示，无法预设固定宽度。操作列组件能根据按钮数量自适应宽度，不需要再手动设置宽度。
       </div>
-      <div class="mt-30px">
+      <div class="mt-[30px]">
         <el-checkbox v-model="checked1" label="查看" size="large" />
         <el-checkbox v-model="checked2" label="超过了六个字会怎么显示？" size="large" />
         <el-checkbox v-model="checked3" label="新增" size="large" />
@@ -27,7 +27,7 @@
         <el-checkbox v-model="checked5" label="编辑" size="large" />
       </div>
 
-      <el-table :data="tableData" style="width: 100%" border>
+      <el-table :data="tableData" border>
         <el-table-column prop="date" label="Date" />
         <el-table-column prop="name" label="Name" />
         <el-table-column prop="state" label="State" />
@@ -51,7 +51,8 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
+import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "AutoOperationColumn",
 });
@@ -62,7 +63,7 @@ const checked3 = ref(false);
 const checked4 = ref(false);
 const checked5 = ref(false);
 
-const tableData = ref<any>([]);
+const tableData = ref<Record<string, string>[]>([]);
 setTimeout(() => {
   tableData.value = [
     {
@@ -104,3 +105,18 @@ setTimeout(() => {
   ];
 }, 300);
 </script>
+
+<style lang="scss" scoped>
+.demo-source {
+  margin-bottom: 40px;
+}
+
+.demo-source__icon {
+  margin-right: 4px;
+}
+
+.table-demo__desc {
+  font-size: 14px;
+  color: #999;
+}
+</style>

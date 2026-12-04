@@ -4,27 +4,17 @@
 export const APP_PREFIX = "vea";
 
 /**
- * 超级管理员角色标识
- *
- * @description
- * 拥有系统最高权限，可以访问所有资源
+ * 超级管理员角色标识，拥有系统最高权限
  */
 export const ROLE_ROOT = "ROOT";
 
 /**
- * 平台租户 ID
- *
- * @description
- * 用于前端识别平台租户（不参与套餐/菜单配置）
+ * 平台租户 ID，用于识别平台租户（不参与套餐/菜单配置）
  */
 export const PLATFORM_TENANT_ID = 0;
 
 /**
- * 存储键名常量
- *
- * @description
- * 统一管理所有 localStorage/sessionStorage 的键名
- * 命名规则：{APP_PREFIX}:{分类}:{具体名称}
+ * 存储键名常量，命名规则：{APP_PREFIX}:{分类}:{具体名称}
  */
 export const STORAGE_KEYS = {
   // 认证

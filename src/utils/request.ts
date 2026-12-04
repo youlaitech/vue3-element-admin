@@ -98,7 +98,7 @@ function request<T = Blob>(
 function request<T = ArrayBuffer>(
   config: AxiosRequestConfig & { responseType: "arraybuffer" },
 ): Promise<AxiosResponse<T>>;
-function request<T = unknown, R = T>(config: AxiosRequestConfig): Promise<R>;
+function request<R = unknown>(config: AxiosRequestConfig): Promise<R>;
 async function request(config: AxiosRequestConfig): Promise<unknown> {
   const response = await http.request<ApiResult>(config);
   return config.responseType === "blob" || config.responseType === "arraybuffer"

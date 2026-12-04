@@ -4,7 +4,7 @@
       :font="{ color: fontColor }"
       :content="showWatermark ? watermarkContent : ''"
       :z-index="9999"
-      class="wh-full"
+      class="app-watermark"
     >
       <router-view />
     </el-watermark>
@@ -41,3 +41,10 @@ if (!import.meta.env.DEV) {
   useVersionCheck(5 * 60_000);
 }
 </script>
+
+<style lang="scss" scoped>
+.app-watermark {
+  width: 100%;
+  height: 100%;
+}
+</style>

@@ -59,8 +59,8 @@ importers:
         specifier: ^6.1.0
         version: 6.1.0
       element-plus:
-        specifier: ^2.14.4
-        version: 2.14.7(vue@3.5.44(typescript@6.0.3))
+        specifier: ^2.14.9
+        version: 2.14.9(vue@3.5.44(typescript@6.0.3))
       exceljs:
         specifier: ^4.4.0
         version: 4.4.0
@@ -432,8 +432,8 @@ packages:
     peerDependencies:
       postcss-selector-parser: ^7.1.1
 
-  '@ctrl/tinycolor@4.2.2':
-    resolution: {integrity: sha512-9rQHijqB2Rq6qOEC/xHaA6aPlsKGi5kmCQW50O1asn9g63XFeD5NmBwysriistW5Xx0JPafyD/TA7yk2S3pXGQ==}
+  '@ctrl/tinycolor@4.3.2':
+    resolution: {integrity: sha512-2UDbkHfMvSXVPLkj7VEwS9NMtu/miOOwkHGn7loA8zxUROlwpJF1UYqXfaIHIaHD4o5a80ouir6QyXbimLk9fg==}
     engines: {node: '>=14'}
 
   '@dual-bundle/import-meta-resolve@4.2.1':
@@ -2017,8 +2017,8 @@ packages:
   electron-to-chromium@1.5.468:
     resolution: {integrity: sha512-8XdEp3sIqO+PzmVPxhzqHq/3+yCxp44m27cm2WY1sRn3ZhwKyKmqSi2hx6gEhmnOXmh8NUuYE00z6Onzn5m6DA==}
 
-  element-plus@2.14.7:
-    resolution: {integrity: sha512-lrG7pZyCS+mpCNVpzxxyu5r35+T6V0hzkAeIwn7HA6to772XSTHKuYCZG51OfzlqaxGbNegLxs650zAF1j43gA==}
+  element-plus@2.14.9:
+    resolution: {integrity: sha512-ugBD9sxCQNLNhqzQLB2xdtkqGAE395pJ/p8ck8wzKS490lAf6OfANOuZN3+n97fFA7DfTgn/8W+p74e9IIMUYQ==}
     peerDependencies:
       vue: ^3.3.7
 
@@ -4550,7 +4550,7 @@ snapshots:
     dependencies:
       postcss-selector-parser: 7.1.7
 
-  '@ctrl/tinycolor@4.2.2': {}
+  '@ctrl/tinycolor@4.3.2': {}
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
@@ -4677,7 +4677,7 @@ snapshots:
       '@form-create/element-ui': 3.3.3(vue@3.5.44(typescript@6.0.3))
       '@form-create/utils': 3.3.0
       codemirror: 6.65.7
-      element-plus: 2.14.7(vue@3.5.44(typescript@6.0.3))
+      element-plus: 2.14.9(vue@3.5.44(typescript@6.0.3))
       js-beautify: 1.15.4
       marked: 17.0.6
       signature_pad: 5.1.4
@@ -6246,9 +6246,9 @@ snapshots:
 
   electron-to-chromium@1.5.468: {}
 
-  element-plus@2.14.7(vue@3.5.44(typescript@6.0.3)):
+  element-plus@2.14.9(vue@3.5.44(typescript@6.0.3)):
     dependencies:
-      '@ctrl/tinycolor': 4.2.2
+      '@ctrl/tinycolor': 4.3.2
       '@element-plus/icons-vue': 2.3.2(vue@3.5.44(typescript@6.0.3))
       '@floating-ui/dom': 1.8.0
       '@popperjs/core': '@sxzz/popperjs-es@2.11.8'

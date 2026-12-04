@@ -159,7 +159,7 @@ $double-sidebar-width: $sidebar-primary-width + $sidebar-secondary-width;
       flex-basis 0.28s,
       width 0.28s;
 
-    :deep(.layout-logo) {
+    .layout-logo {
       height: $navbar-height;
       background-color: transparent;
     }
@@ -193,7 +193,7 @@ $double-sidebar-width: $sidebar-primary-width + $sidebar-secondary-width;
       color 0.18s,
       background-color 0.18s;
 
-    :deep(.layout-menu-icon) {
+    .layout-menu-icon {
       width: 20px !important;
       min-width: 20px !important;
       height: 20px !important;

@@ -11,13 +11,11 @@
         description="两条菜单同在 50101 之下，只是 route_path 与组件不同；再次强调，上级记录只是路径分组，不渲染组件。"
       />
 
-      <div class="flex flex-col gap-3 mt-4">
+      <div class="level-stack">
         <LevelOnePanel />
         <LevelTwoPanel />
-        <div
-          class="p-3 bg-[var(--el-color-warning-light-9)] border border-solid border-[var(--el-color-warning-light-5)] rounded-md"
-        >
-          <div class="flex items-center gap-2 mb-2 text-12px text-[var(--el-text-color-secondary)]">
+        <div class="level-panel--highlight">
+          <div class="level-panel__title">
             <el-tag size="small" effect="plain">第 3 级</el-tag>
             <span>level-three-b · 当前页面组件</span>
           </div>
@@ -27,10 +25,10 @@
 
       <el-divider />
 
-      <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="level-footer">
         <div>
-          <p class="text-14px font-600 text-[var(--el-text-color-primary)]">页面缓存与跳转</p>
-          <p class="mt-1.5 mb-0 text-13px leading-[1.7] text-[var(--el-text-color-secondary)]">
+          <p class="level-footer__title">页面缓存与跳转</p>
+          <p class="level-footer__desc">
             两个三级页面各自独立缓存：在 A 里输入的内容切到 B 时不会带过来，切回 A
             仍然保留，说明缓存按完整路径分别存放。
           </p>
@@ -41,10 +39,57 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import LevelOnePanel from "@/views/demo/route/multi-level/components/LevelOnePanel.vue";
 import LevelTwoPanel from "@/views/demo/route/multi-level/components/LevelTwoPanel.vue";
-import ToDetail from "@/views/demo/route/multi-level/components/ToDetail";
+import ToDetail from "@/views/demo/route/multi-level/components/to-detail";
 
 defineOptions({ name: "MultiLevelLevelThreeB" });
 </script>
+
+<style lang="scss" scoped>
+.level-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.level-panel--highlight {
+  padding: 12px;
+  background: var(--el-color-warning-light-9);
+  border: 1px solid var(--el-color-warning-light-5);
+  border-radius: 6px;
+}
+
+.level-panel__title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.level-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.level-footer__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.level-footer__desc {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--el-text-color-secondary);
+}
+</style>

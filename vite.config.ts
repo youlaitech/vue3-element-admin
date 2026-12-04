@@ -35,7 +35,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     css: {
       preprocessorOptions: {
-        // 注入项目布局变量。
+        // 注入项目布局变量
         scss: {
           additionalData: `@use "@/styles/variables.scss" as *;`,
         },
@@ -158,6 +158,11 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               {
                 name: "vendor-vue",
                 test: /node_modules[\\/](vue|@vue|vue-router|pinia|vue-i18n|@vueuse)[\\/]/,
+              },
+              // Element Plus 组件库：独立 vendor，业务代码更新不触发用户重下 EP
+              {
+                name: "vendor-element",
+                test: /node_modules[\\/]element-plus[\\/]/,
               },
               // 图表：大屏与报表页共用
               {

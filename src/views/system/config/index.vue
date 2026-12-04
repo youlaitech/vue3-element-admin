@@ -101,7 +101,7 @@
     <el-dialog
       v-model="dialogState.visible"
       :title="dialogState.title"
-      width="500px"
+      width="480px"
       :close-on-click-modal="!isSaving"
       :close-on-press-escape="!isSaving"
       :show-close="!isSaving"
@@ -159,8 +159,8 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
-import { Refresh, FullScreen } from "@element-plus/icons-vue";
+import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import type { FormInstance, FormRules } from "element-plus";
 
 import ConfigAPI from "@/api/system/config";
 import type { ConfigItem, ConfigForm, ConfigQuery } from "@/api/system/config";
@@ -307,6 +307,6 @@ onScopeDispose(() => {
 });
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>

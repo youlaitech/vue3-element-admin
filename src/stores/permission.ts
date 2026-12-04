@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from "vue-router";
-import { constantRoutes } from "@/router";
+import { constantRoutes, Layout } from "@/router";
 import { resolveComponent } from "@/router/views";
 import { store } from "@/stores";
 import router from "@/router";
@@ -8,8 +8,6 @@ import { isExternal, joinRoutePath, resolveExternalUrl } from "@/utils";
 
 import MenuAPI from "@/api/system/menu";
 import type { RouteItem } from "@/api/system/menu";
-
-const Layout = () => import("../layouts/index.vue");
 
 /**
  * 按用户权限生成并维护动态路由

@@ -19,14 +19,14 @@
         <el-col :span="8">
           <el-card shadow="hover" class="dict-card">
             <template #header>
-              <div class="flex justify-between items-center">
+              <div class="card-header">
                 <span>性别字典值 - 男</span>
                 <el-button type="warning" size="small" @click="loadMaleDict">重新加载</el-button>
               </div>
             </template>
             <div>
-              <div v-if="dictForm" class="dict-form">
-                <el-form :model="dictForm" label-width="80px">
+              <div v-if="dictForm" class="mb-5">
+                <el-form :model="dictForm" label-width="100px">
                   <el-form-item label="字典编码">
                     <el-input v-model="dictForm.dictCode" disabled />
                   </el-form-item>
@@ -37,11 +37,7 @@
                     <el-input v-model="dictForm.value" disabled />
                   </el-form-item>
                   <el-form-item label="标记颜色">
-                    <el-select
-                      v-model="dictForm.tagType"
-                      placeholder="选择标签类型"
-                      style="width: 100%"
-                    >
+                    <el-select v-model="dictForm.tagType" placeholder="选择标签类型">
                       <el-option value="success" label="success">
                         <el-tag type="success">success</el-tag>
                       </el-option>
@@ -74,7 +70,7 @@
         <el-col :span="8">
           <el-card shadow="hover" class="dict-card">
             <template #header>
-              <div class="flex justify-between items-center">
+              <div class="card-header">
                 <span>字典组件展示</span>
                 <el-button type="primary" size="small" @click="refreshDictComponent">
                   手动刷新
@@ -82,7 +78,7 @@
               </div>
             </template>
             <div class="dict-component-demo">
-              <h4 class="mt-4 mb-3">性别组件</h4>
+              <h4 class="dict-component-demo__title">性别组件</h4>
               <el-radio-group v-model="selectedGender">
                 <el-radio
                   v-for="item in dictStore.getDictItems('gender')"
@@ -93,7 +89,7 @@
                 </el-radio>
               </el-radio-group>
 
-              <h4 class="mt-4 mb-3">性别标签</h4>
+              <h4 class="dict-component-demo__title">性别标签</h4>
               <div>
                 <el-tag
                   v-for="item in dictStore.getDictItems('gender')"
@@ -105,8 +101,8 @@
                 </el-tag>
               </div>
 
-              <div class="mt-4 pt-3 border-top">
-                <div class="text-muted mb-2">已选择： {{ selectedGender }}</div>
+              <div class="dict-component-demo__footer">
+                <div class="dict-component-demo__status">已选择： {{ selectedGender }}</div>
                 <div class="text-muted">最后更新： {{ lastUpdateTime }}</div>
               </div>
             </div>
@@ -117,7 +113,7 @@
         <el-col :span="8">
           <el-card shadow="hover" class="dict-card">
             <template #header>
-              <div class="flex justify-between items-center">
+              <div class="card-header">
                 <span>字典缓存数据</span>
                 <div>
                   <el-tag v-if="dictCacheStatus" type="success" class="ml-2" size="small">
@@ -140,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { useDictStoreHook } from "@/stores/dict";
+import { useDictStore } from "@/stores/dict";
 import type { DictChangeMessage } from "@/stores/dict";
 import { useDateFormat } from "@vueuse/core";
 import DictAPI from "@/api/system/dict";
@@ -153,7 +149,7 @@ const DICT_CODE = "gender";
 const MALE_ITEM_ID = "1";
 
 // 字典 store
-const dictStore = useDictStoreHook();
+const dictStore = useDictStore();
 // 保存状态
 const saving = ref(false);
 // 最后更新时间
@@ -185,8 +181,8 @@ const watchDictChange = () => {
       lastUpdateTime.value = useDateFormat(new Date(), "YYYY-MM-DD HH:mm:ss").value;
 
       // 触发字典组件重新加载
-      nextTick(() => {
-        refreshDictComponent();
+      void nextTick(() => {
+        void refreshDictComponent();
       });
     }
   });
@@ -242,7 +238,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .dict-card {
   display: flex;
   flex-direction: column;
@@ -285,16 +281,31 @@ pre {
   border-radius: 4px;
 }
 
-.dict-form {
-  margin-bottom: 20px;
-}
-
 .text-muted {
   font-size: 0.9em;
   color: var(--el-text-color-secondary);
 }
 
-.border-top {
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dict-component-demo__title {
+  margin-top: 16px;
+  margin-bottom: 12px;
+}
+
+.dict-component-demo__footer {
+  padding-top: 12px;
+  margin-top: 16px;
   border-top: 1px solid var(--el-border-color-light);
+}
+
+.dict-component-demo__status {
+  margin-bottom: 8px;
+  font-size: 0.9em;
+  color: var(--el-text-color-secondary);
 }
 </style>

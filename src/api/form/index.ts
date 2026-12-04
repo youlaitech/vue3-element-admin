@@ -18,7 +18,7 @@ const FormAPI = {
    * 审批表单下拉选项（工作流设计器绑定表单用，仅已发布 workflow 类型）
    */
   getWorkflowOptions() {
-    return request<unknown, OptionItem[]>({
+    return request<OptionItem[]>({
       url: `${FORM_BASE_URL}/options`,
       method: "get",
     });
@@ -27,7 +27,7 @@ const FormAPI = {
    * AI 生成表单规则（未开启 AI 时接口不存在）
    */
   aiGenerate(description: string) {
-    return request<unknown, string>({
+    return request<string>({
       url: `${FORM_BASE_URL}/ai-generate`,
       method: "post",
       data: { description },
@@ -37,7 +37,7 @@ const FormAPI = {
    * 表单定义分页列表
    */
   getPage(queryParams: FormDefinitionQuery) {
-    return request<unknown, PageResult<FormDefinitionItem>>({
+    return request<PageResult<FormDefinitionItem>>({
       url: FORM_BASE_URL,
       method: "get",
       params: queryParams,
@@ -47,7 +47,7 @@ const FormAPI = {
    * 表单定义表单数据（编辑回显）
    */
   getDefinitionForm(id: string) {
-    return request<unknown, FormDefinitionForm>({
+    return request<FormDefinitionForm>({
       url: `${FORM_BASE_URL}/${id}/form`,
       method: "get",
     });
@@ -86,7 +86,7 @@ const FormAPI = {
    * 获取表单渲染规则（已发布）
    */
   getRender(formKey: string) {
-    return request<unknown, FormRenderData>({
+    return request<FormRenderData>({
       url: `${FORM_BASE_URL}/${formKey}/render`,
       method: "get",
     });
@@ -95,7 +95,7 @@ const FormAPI = {
    * 获取公开表单渲染规则（匿名，Security 白名单接口）
    */
   getPublicRender(formKey: string) {
-    return request<unknown, FormRenderData>({
+    return request<FormRenderData>({
       url: `${FORM_BASE_URL}/public/${formKey}/render`,
       method: "get",
       // 已登录管理员打开分享链接时不能混入自身令牌
@@ -117,7 +117,7 @@ const FormAPI = {
    * 表单数据分页列表
    */
   getSubmissionPage(formKey: string, queryParams: FormSubmissionQuery) {
-    return request<unknown, PageResult<FormSubmissionItem>>({
+    return request<PageResult<FormSubmissionItem>>({
       url: `${FORM_BASE_URL}/${formKey}/data`,
       method: "get",
       params: queryParams,
@@ -137,7 +137,7 @@ const FormAPI = {
    * 获取表单数据详情（只读回显，返回提交时版本的规则快照）
    */
   getSubmissionDetail(formKey: string, dataId: string) {
-    return request<unknown, FormSubmissionItem>({
+    return request<FormSubmissionItem>({
       url: `${FORM_BASE_URL}/${formKey}/data/${dataId}`,
       method: "get",
     });
@@ -152,7 +152,7 @@ const FormAPI = {
    * 获取表单菜单配置（发布向导回显）
    */
   getFormMenu(formId: string) {
-    return request<unknown, FormMenuConfig | null>({
+    return request<FormMenuConfig | null>({
       url: `${FORM_BASE_URL}/${formId}/menu`,
       method: "get",
     });

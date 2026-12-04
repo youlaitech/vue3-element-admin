@@ -88,7 +88,7 @@
       border-color: var(--card-border-hover);
       border-left: 0;
       border-radius: 0 6px 6px 0;
-      box-shadow: 0 6px 16px rgb(15 23 42 / 12%);
+      box-shadow: 0 6px 16px rgb(var(--shadow-rgb) / 12%);
     }
   }
 }
@@ -118,7 +118,7 @@
   background: var(--content-bg);
   border: 1px solid var(--card-border);
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgb(15 23 42 / 8%);
+  box-shadow: 0 4px 12px rgb(var(--shadow-rgb) / 8%);
   transform: translateY(-50%);
   transition:
     color 0.15s,
@@ -280,6 +280,20 @@
   .el-table__border-bottom-patch {
     display: none;
   }
+}
+
+// 表单控件宽度刻度：短选项 / 关键字 / 日期区间
+// Element Plus 给 .el-select / .el-input / .el-date-editor 写了 width，需要 !important 才盖得住
+.w-field-sm {
+  width: 120px !important;
+}
+
+.w-field-md {
+  width: 180px !important;
+}
+
+.w-field-lg {
+  width: 260px !important;
 }
 
 .page-pagination {
@@ -464,7 +478,7 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 14px;
+    font-size: var(--font-size-body);
     font-weight: 500;
     color: var(--el-text-color-primary);
     white-space: nowrap;
@@ -473,7 +487,7 @@
   &__sub {
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 12px;
+    font-size: var(--font-size-aux);
     color: var(--el-text-color-secondary);
     white-space: nowrap;
   }

@@ -63,7 +63,7 @@ export interface NoticeItem {
  */
 export interface NoticeDetail {
   /** 通知 ID */
-  id?: string;
+  id: string;
   /** 通知标题 */
   title?: string;
   /** 通知内容 */

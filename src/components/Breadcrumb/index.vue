@@ -1,10 +1,10 @@
 <template>
-  <el-breadcrumb class="flex-y-center">
+  <el-breadcrumb class="breadcrumb">
     <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="item.path">
       <!-- 末级或不可跳转的节点显示为纯文本，其余可点击 -->
       <span
         v-if="item.redirect === 'noredirect' || index === breadcrumbs.length - 1"
-        class="color-gray-400"
+        class="breadcrumb__text"
       >
         {{ translateRouteTitle(item.meta.title ?? "") }}
       </span>
@@ -94,6 +94,15 @@ onBeforeMount(() => {
 </script>
 
 <style lang="scss" scoped>
+.breadcrumb {
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb__text {
+  color: var(--el-text-color-placeholder);
+}
+
 // 覆盖 element-plus 的样式
 .el-breadcrumb__inner,
 .el-breadcrumb__inner a {

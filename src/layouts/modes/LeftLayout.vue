@@ -42,7 +42,7 @@ const appStore = useAppStore();
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/mixins" as *;
+@use "@/styles/variables" as *;
 
 .layout-sidebar {
   position: fixed;
@@ -67,7 +67,7 @@ const appStore = useAppStore();
 
     &.has-logo {
       .el-scrollbar {
-        @include sidebar-scroll-height-with-logo;
+        height: calc(100vh - $navbar-height);
       }
     }
 

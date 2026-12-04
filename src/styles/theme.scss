@@ -26,12 +26,12 @@
   --card-radius: 12px;
   --radius-control: 8px;
   --radius-pill: 999px;
-  --custom-radius: 12px;
 
   // 阴影三档：静置 / 抬升 / 浮层
   --card-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
   --card-shadow-hover: 0 12px 28px rgb(16 24 40 / 8%), 0 4px 10px rgb(16 24 40 / 5%);
-  --shadow-overlay: 0 18px 48px rgb(15 23 42 / 18%);
+  --shadow-rgb: 15 23 42;
+  --shadow-overlay: 0 18px 48px rgb(var(--shadow-rgb) / 18%);
 
   // 舒展间距：页边距 / 区块间隙
   --page-padding: 20px;
@@ -43,22 +43,14 @@
   --font-size-body: 14px;
   --font-size-secondary: 13px;
   --font-size-aux: 12px;
-  --font-display: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
 
   // 品牌时刻：主按钮渐变与投影
   --brand-gradient: linear-gradient(135deg, #165dff 0%, #4080ff 100%);
   --brand-shadow: 0 4px 10px rgb(22 93 255 / 24%);
   --brand-shadow-hover: 0 6px 16px rgb(22 93 255 / 32%);
 
-  // 图表色板：色相 + 明度双重可分离
   --chart-1: #165dff;
   --chart-2: #14c9c9;
-  --chart-3: #f7ba1e;
-  --chart-4: #722ed1;
-  --chart-5: #f77234;
-  --chart-6: #0fc6c2;
-  --chart-7: #eb0aa4;
-  --chart-8: #86909c;
 }
 
 // 宽屏进一步放开页边距
@@ -100,14 +92,11 @@ html.dark {
   --card-border-hover: rgb(255 255 255 / 16%);
   --card-shadow: none;
   --card-shadow-hover: 0 12px 28px rgb(0 0 0 / 45%);
-  --shadow-overlay: 0 18px 48px rgb(0 0 0 / 55%);
+  --shadow-rgb: 0 0 0;
+  --shadow-overlay: 0 18px 48px rgb(var(--shadow-rgb) / 55%);
   --brand-shadow: 0 4px 12px rgb(22 93 255 / 35%);
   --brand-shadow-hover: 0 6px 18px rgb(22 93 255 / 45%);
   --chart-2: #37d4cf;
-  --chart-3: #fadc19;
-  --chart-5: #ff8b57;
-  --chart-7: #f568c0;
-  --chart-8: #9aa4b2;
 }
 
 // 无障碍模式

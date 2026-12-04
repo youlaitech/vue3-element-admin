@@ -16,7 +16,7 @@ function isUnsupportedEndpoint(error: unknown): boolean {
 /**
  * 管理租户选项与租户功能状态
  */
-const useTenantStore = defineStore("tenant", () => {
+export const useTenantStore = defineStore("tenant", () => {
   const currentTenantId = ref<number | null>(null);
   const currentTenant = ref<TenantInfo | null>(null);
   const tenantList = ref<TenantInfo[]>([]);
@@ -64,7 +64,6 @@ const useTenantStore = defineStore("tenant", () => {
       tenantList.value.length > 0 &&
       !tenantList.value.some((t) => t.id === currentTenantId.value)
     ) {
-      console.debug("[Tenant] 本地租户已不可用，清除并重新选择:", currentTenantId.value);
       clearLocalTenant();
     }
 
@@ -90,7 +89,6 @@ const useTenantStore = defineStore("tenant", () => {
       // 本地和后端均未选择时，使用首个可访问租户
       if (currentTenantId.value == null) {
         setCurrentTenant(tenantList.value[0]);
-        console.debug("[Tenant] 默认选中第一个租户:", tenantList.value[0].name);
       }
     }
   }

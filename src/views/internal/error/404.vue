@@ -25,7 +25,7 @@ const router = useRouter();
  * 回到首页，重新进入权限路由匹配
  */
 function goHome() {
-  router.push("/");
+  void router.push("/");
 }
 
 /**

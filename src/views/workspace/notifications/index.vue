@@ -87,8 +87,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
 import { Refresh, Search } from "@element-plus/icons-vue";
+import { onMounted, ref } from "vue";
 
 import NoticeAPI from "@/api/system/notice";
 import type { NoticeDetail, NoticeItem, NoticeQuery } from "@/api/system/notice";
@@ -104,7 +104,6 @@ const NOTICE_READ = 1;
 
 const queryFormRef = ref();
 
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable<
   NoticeItem,
   NoticeQuery
@@ -132,6 +131,6 @@ async function handleReadNotice(id: string): Promise<void> {
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>

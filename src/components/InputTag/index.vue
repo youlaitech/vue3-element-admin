@@ -1,6 +1,6 @@
 <template>
   <el-scrollbar>
-    <div class="flex-y-center gap-2">
+    <div class="input-tag">
       <el-tag
         v-for="tag in tags"
         :key="tag"
@@ -32,14 +32,9 @@ const inputValue = ref("");
 const inputVisible = ref(false);
 const inputRef = ref<InputInstance>();
 
-/**
- * 定义 model，用于与父组件的 v-model 绑定
- */
 const tags = defineModel<string[]>();
 
-/**
- * 标签输入框：回车新增标签
- */
+// 标签输入框：回车新增标签
 defineProps({
   config: {
     type: Object as () => {
@@ -70,7 +65,7 @@ const handleClose = (tag: string) => {
  */
 const showInput = () => {
   inputVisible.value = true;
-  nextTick(() => inputRef.value?.focus());
+  void nextTick(() => inputRef.value?.focus());
 };
 
 /**
@@ -85,3 +80,11 @@ const handleInputConfirm = () => {
   inputValue.value = "";
 };
 </script>
+
+<style lang="scss" scoped>
+.input-tag {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+</style>

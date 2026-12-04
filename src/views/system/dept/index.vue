@@ -1,6 +1,6 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
+    <el-card ref="pageContentRef" class="page-content" shadow="never">
       <div class="page-filter">
         <el-form ref="queryFormRef" :model="queryParams" :inline="true">
           <el-form-item label="关键字" prop="keywords">
@@ -13,12 +13,7 @@
           </el-form-item>
 
           <el-form-item label="部门状态" prop="status">
-            <el-select
-              v-model="queryParams.status"
-              placeholder="全部"
-              clearable
-              style="width: 100px"
-            >
+            <el-select v-model="queryParams.status" class="w-field-sm" placeholder="全部" clearable>
               <el-option :value="CommonStatus.ENABLED" label="正常" />
               <el-option :value="CommonStatus.DISABLED" label="禁用" />
             </el-select>
@@ -132,7 +127,7 @@
       width="600px"
       @closed="closeDialog"
     >
-      <el-form ref="deptFormRef" :model="formData" :rules="rules" label-width="88px">
+      <el-form ref="deptFormRef" :model="formData" :rules="rules" label-width="100px">
         <el-form-item label="上级部门" prop="parentId">
           <el-tree-select
             v-model="formData.parentId"
@@ -152,8 +147,8 @@
         <el-form-item label="显示排序" prop="sort">
           <el-input-number
             v-model="formData.sort"
+            class="w-field-sm"
             controls-position="right"
-            style="width: 100px"
             :min="0"
           />
         </el-form-item>
@@ -176,14 +171,8 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ElMessage,
-  ElMessageBox,
-  type FormInstance,
-  type FormRules,
-  type TableInstance,
-} from "element-plus";
-import { Refresh, FullScreen } from "@element-plus/icons-vue";
+import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import type { FormInstance, FormRules, TableInstance } from "element-plus";
 
 import DeptAPI from "@/api/system/dept";
 import type { DeptForm, DeptItem, DeptQuery } from "@/api/system/dept";
@@ -196,8 +185,8 @@ defineOptions({
   inheritAttrs: false,
 });
 
-const tableWrapperRef = ref<HTMLElement | null>(null);
-const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
+const pageContentRef = ref<HTMLElement | null>(null);
+const { toggle: toggleFullscreen } = useFullscreen(pageContentRef);
 
 const queryFormRef = ref<FormInstance>();
 const deptFormRef = ref<FormInstance>();
@@ -279,7 +268,7 @@ function applyExpansion(): void {
  * 按当前筛选条件重新查询
  */
 function handleQuery(): void {
-  fetchData();
+  void fetchData();
 }
 
 /**
@@ -287,7 +276,7 @@ function handleQuery(): void {
  */
 function handleResetQuery(): void {
   queryFormRef.value?.resetFields();
-  fetchData();
+  void fetchData();
 }
 
 /**
@@ -334,10 +323,7 @@ async function openDialog(parentId?: string, deptId?: string): Promise<void> {
  * 校验并提交部门表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await deptFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await deptFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -351,7 +337,7 @@ async function handleSubmit(): Promise<void> {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    fetchData();
+    void fetchData();
   } finally {
     loading.value = false;
   }
@@ -399,6 +385,6 @@ function closeDialog(): void {
 }
 
 onMounted(() => {
-  fetchData();
+  void fetchData();
 });
 </script>

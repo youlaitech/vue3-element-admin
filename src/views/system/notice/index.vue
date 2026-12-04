@@ -15,9 +15,9 @@
           <el-form-item label="发布状态" prop="publishStatus">
             <el-select
               v-model="params.publishStatus"
+              class="w-field-sm"
               clearable
               placeholder="全部"
-              style="width: 100px"
             >
               <el-option :value="NOTICE_STATUS_DRAFT" label="未发布" />
               <el-option :value="NOTICE_STATUS_PUBLISHED" label="已发布" />
@@ -110,18 +110,21 @@
           </el-table-column>
           <el-table-column label="操作时间" width="250">
             <template #default="scope">
-              <div class="flex-x-start">
+              <div class="notice-time-row">
                 <span>创建时间：</span>
                 <span>{{ scope.row.createTime || "-" }}</span>
               </div>
 
-              <div v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED" class="flex-x-start">
+              <div
+                v-if="scope.row.publishStatus === NOTICE_STATUS_PUBLISHED"
+                class="notice-time-row"
+              >
                 <span>发布时间：</span>
                 <span>{{ scope.row.publishTime || "-" }}</span>
               </div>
               <div
                 v-else-if="scope.row.publishStatus === NOTICE_STATUS_REVOKED"
-                class="flex-x-start"
+                class="notice-time-row"
               >
                 <span>撤回时间：</span>
                 <span>{{ scope.row.revokeTime || "-" }}</span>
@@ -192,12 +195,12 @@
       :show-close="false"
       :fullscreen="dialogState.fullscreen"
       top="6vh"
-      width="70%"
+      width="960px"
       custom-class="notice-dialog"
       @close="closeDialog"
     >
       <template #header>
-        <div class="flex-x-between">
+        <div class="notice-dialog__header">
           <span>{{ dialogState.title }}</span>
           <div class="dialog-toolbar">
             <el-button circle @click="toggleDialogFullscreen">
@@ -259,11 +262,11 @@
     <el-dialog
       v-model="detailDialog.visible"
       :show-close="false"
-      width="50%"
+      width="760px"
       @close="closeDetailDialog"
     >
       <template #header>
-        <div class="flex-x-between">
+        <div class="notice-dialog__header">
           <span>通知公告详情</span>
           <div class="dialog-toolbar">
             <el-button circle @click="closeDetailDialog">
@@ -276,30 +279,30 @@
       </template>
       <el-descriptions :column="1">
         <el-descriptions-item label="标题：">
-          {{ currentNotice.title }}
+          {{ currentNotice?.title }}
         </el-descriptions-item>
         <el-descriptions-item label="发布状态：">
-          <el-tag v-if="currentNotice.publishStatus === NOTICE_STATUS_DRAFT" type="info">
+          <el-tag v-if="currentNotice?.publishStatus === NOTICE_STATUS_DRAFT" type="info">
             未发布
           </el-tag>
           <el-tag
-            v-else-if="currentNotice.publishStatus === NOTICE_STATUS_PUBLISHED"
+            v-else-if="currentNotice?.publishStatus === NOTICE_STATUS_PUBLISHED"
             type="success"
           >
             已发布
           </el-tag>
-          <el-tag v-else-if="currentNotice.publishStatus === NOTICE_STATUS_REVOKED" type="warning">
+          <el-tag v-else-if="currentNotice?.publishStatus === NOTICE_STATUS_REVOKED" type="warning">
             已撤回
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="发布人：">
-          {{ currentNotice.publisherName }}
+          {{ currentNotice?.publisherName }}
         </el-descriptions-item>
         <el-descriptions-item label="发布时间：">
-          {{ currentNotice.publishTime }}
+          {{ currentNotice?.publishTime }}
         </el-descriptions-item>
         <el-descriptions-item label="公告内容：">
-          <div class="notice-content" v-html="currentNotice.content" />
+          <div class="notice-content" v-html="previewContentHtml" />
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -307,8 +310,10 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { Close, CopyDocument, FullScreen, Refresh } from "@element-plus/icons-vue";
+
+import type { FormInstance, FormRules } from "element-plus";
+import DOMPurify from "dompurify";
 
 import NoticeAPI from "@/api/system/notice";
 import type { NoticeDetail, NoticeForm, NoticeItem, NoticeQuery } from "@/api/system/notice";
@@ -388,7 +393,12 @@ const rules: FormRules<NoticeForm> = {
 const detailDialog = reactive({
   visible: false,
 });
-const currentNotice = ref<NoticeDetail>({});
+const currentNotice = ref<NoticeDetail | null>(null);
+
+// 预览富文本与详情弹窗同口径净化，防 stored XSS
+const previewContentHtml = computed(() =>
+  DOMPurify.sanitize(currentNotice.value?.content ?? "", { USE_PROFILES: { html: true } }),
+);
 
 /**
  * 将后端返回的 `targetUserIds`（可能是数组、JSON 字符串、逗号分隔字符串）标准化为数字数组
@@ -461,7 +471,7 @@ function toggleDialogFullscreen(): void {
 async function openDialog(id?: string): Promise<void> {
   dialogState.fullscreen = false;
   // 用户选项与弹窗并行加载
-  UserAPI.getOptions().then((data) => {
+  void UserAPI.getOptions().then((data) => {
     userOptions.value = data;
   });
 
@@ -492,10 +502,7 @@ function closeDialog(): void {
  * 校验并提交通知表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await noticeFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await noticeFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -510,7 +517,7 @@ async function handleSubmit(): Promise<void> {
       ElMessage.success("新增成功");
     }
     closeDialog();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -524,7 +531,7 @@ async function handleSubmit(): Promise<void> {
 async function handlePublish(id: string): Promise<void> {
   await NoticeAPI.publish(id);
   ElMessage.success("发布成功");
-  fetchData();
+  void fetchData();
 }
 
 /**
@@ -535,7 +542,7 @@ async function handlePublish(id: string): Promise<void> {
 async function handleRevoke(id: string): Promise<void> {
   await NoticeAPI.revoke(id);
   ElMessage.success("撤回成功");
-  fetchData();
+  void fetchData();
 }
 
 /**
@@ -565,7 +572,7 @@ async function handleDelete(id?: string): Promise<void> {
   try {
     await NoticeAPI.deleteByIds(deleteIds);
     ElMessage.success("删除成功");
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
@@ -589,6 +596,19 @@ function closeDetailDialog(): void {
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>
+
+<style lang="scss" scoped>
+.notice-time-row {
+  display: flex;
+  align-items: center;
+}
+
+.notice-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+</style>

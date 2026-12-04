@@ -36,7 +36,7 @@ export default [
     },
     rules: {
       // 基础规则
-      "no-console": ["error", { allow: ["warn", "error", "debug"] }],
+      "no-console": ["error", { allow: ["warn", "error"] }],
       "no-debugger": "error",
 
       // ES6+ 规则
@@ -79,6 +79,7 @@ export default [
         sourceType: "module",
         parser: typescriptEslint.parser,
         extraFileExtensions: [".vue"],
+        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -113,6 +114,28 @@ export default [
         },
       ],
       "vue/component-name-in-template-casing": ["error", "PascalCase"],
+      // SFC 块标签属性顺序：<script setup lang="ts">、<style lang="scss" scoped>
+      "vue/attributes-order": [
+        "error",
+        {
+          order: [
+            "DEFINITION",
+            "LIST_RENDERING",
+            "CONDITIONALS",
+            "RENDER_MODIFIERS",
+            "GLOBAL",
+            "UNIQUE",
+            "SLOT",
+            "TWO_WAY_BINDING",
+            "OTHER_DIRECTIVES",
+            "OTHER_ATTR",
+            "EVENTS",
+            "CONTENT",
+          ],
+          alphabetical: false,
+        },
+      ],
+      "vue/block-lang": ["error", { script: { lang: "ts" }, style: { lang: "scss" } }],
     },
   },
 
@@ -164,6 +187,14 @@ export default [
         },
       ],
       "@typescript-eslint/no-import-type-side-effects": "error",
+
+      // 模板里的异步事件处理器返回值由 Vue 消费，按 void 处理
+      "@typescript-eslint/no-floating-promises": ["warn", { ignoreVoid: true }],
+      "@typescript-eslint/no-misused-promises": [
+        "warn",
+        { checksVoidReturn: { attributes: false } },
+      ],
+      "@typescript-eslint/await-thenable": "warn",
     },
   },
 
@@ -172,27 +203,6 @@ export default [
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unused-vars": "off",
-    },
-  },
-
-  {
-    // 先在基础异步边界试点，避免全仓同时切换 typed 规则。
-    files: [
-      "src/composables/usePageTable.ts",
-      "src/utils/realtime/client.ts",
-      "src/views/workflow/components/FormDetail.vue",
-    ],
-    languageOptions: {
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
-        extraFileExtensions: [".vue"],
-      },
-    },
-    rules: {
-      "@typescript-eslint/no-floating-promises": ["warn", { ignoreVoid: true }],
-      "@typescript-eslint/no-misused-promises": "warn",
-      "@typescript-eslint/await-thenable": "warn",
     },
   },
 

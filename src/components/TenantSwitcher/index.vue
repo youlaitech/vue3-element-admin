@@ -26,18 +26,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
 import { ArrowDown } from "@element-plus/icons-vue";
-import { useTenantStoreHook } from "@/stores/tenant";
+import { computed } from "vue";
+import { useTenantStore } from "@/stores/tenant";
 
-/**
- * 切换租户时回传租户 ID
- */
 const emit = defineEmits<{
   (e: "change", tenantId: number): void;
 }>();
 
-const tenantStore = useTenantStoreHook();
+const tenantStore = useTenantStore();
 
 const tenantList = computed(() => tenantStore.tenantList);
 
@@ -65,7 +62,7 @@ function onCommand(tenantId: number) {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .tenant-switcher {
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@
     <el-card class="page-content" shadow="never">
       <template #header>编辑成员信息</template>
 
-      <el-form :model="formData" label-width="80px">
+      <el-form :model="formData" label-width="100px">
         <el-form-item label="姓名">
           <el-input v-model="formData.name" placeholder="请输入姓名" />
         </el-form-item>
@@ -23,8 +23,6 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage } from "element-plus";
-
 import router from "@/router";
 
 import { getMember, updateMember } from "./data";

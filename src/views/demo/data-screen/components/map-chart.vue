@@ -1,9 +1,9 @@
 <template>
-  <div absolute inset-0 z-1>
+  <div class="map-chart">
     <BaseChart ref="chart" :border="false" />
   </div>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
 import chinaGeoJSON from "../assets/chinaGeoJSON.json";
 
 import getSeriesData from "../utils/series-data";
@@ -95,3 +95,11 @@ useKeepTicking(() => {
   });
 }, 6 * 1000);
 </script>
+
+<style lang="scss" scoped>
+.map-chart {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+</style>

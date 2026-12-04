@@ -17,7 +17,7 @@
           />
           <input
             ref="fileInput"
-            class="profile-avatar__input"
+            class="hidden"
             type="file"
             accept="image/*"
             @change="handleFileChange"
@@ -102,7 +102,7 @@
           </header>
 
           <div class="profile-tags">
-            <el-tag v-for="role in roleList" :key="role" class="m-0" size="small" effect="light">
+            <el-tag v-for="role in roleList" :key="role" size="small" effect="light">
               {{ role }}
             </el-tag>
             <span v-if="!roleList.length" class="profile-empty">暂无角色</span>
@@ -217,14 +217,14 @@
       </main>
     </div>
 
-    <el-dialog v-model="dialogState.visible" :title="dialogState.title" width="520px">
+    <el-dialog v-model="dialogState.visible" :title="dialogState.title" width="480px">
       <el-form
         v-if="dialogState.type === DialogType.ACCOUNT"
         ref="userProfileFormRef"
         :model="userProfileForm"
         :rules="userProfileRules"
-        label-width="88px"
-        class="pr-10px"
+        label-width="100px"
+        class="pr-[10px]"
       >
         <el-form-item label="昵称" prop="nickname">
           <el-input v-model="userProfileForm.nickname" placeholder="请输入昵称" />
@@ -239,8 +239,8 @@
         ref="passwordChangeFormRef"
         :model="passwordChangeForm"
         :rules="passwordChangeRules"
-        label-width="88px"
-        class="pr-10px"
+        label-width="100px"
+        class="pr-[10px]"
       >
         <el-form-item label="原密码" prop="oldPassword">
           <el-input v-model="passwordChangeForm.oldPassword" type="password" show-password />
@@ -258,8 +258,8 @@
         ref="mobileBindingFormRef"
         :model="mobileUpdateForm"
         :rules="mobileBindingRules"
-        label-width="88px"
-        class="pr-10px"
+        label-width="100px"
+        class="pr-[10px]"
       >
         <el-form-item label="手机号码" prop="mobile">
           <el-input v-model="mobileUpdateForm.mobile" />
@@ -283,8 +283,8 @@
         ref="emailBindingFormRef"
         :model="emailUpdateForm"
         :rules="emailBindingRules"
-        label-width="88px"
-        class="pr-10px"
+        label-width="100px"
+        class="pr-[10px]"
       >
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="emailUpdateForm.email" />
@@ -304,7 +304,7 @@
       </el-form>
 
       <template #footer>
-        <span class="inline-flex gap-2">
+        <span class="profile-dialog__actions">
           <el-button @click="handleCancel">取消</el-button>
           <el-button type="primary" @click="handleSubmit">确定</el-button>
         </span>
@@ -313,23 +313,19 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import UserAPI from "@/api/system/user";
-import type {
-  UserProfileDetail,
-  PasswordChangeForm,
-  MobileUpdateForm,
-  EmailUpdateForm,
-  UserProfileForm,
-} from "@/api/system/user";
+import type { UserProfileDetail } from "@/api/system/user";
 
 import type { Component } from "vue";
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import FileAPI from "@/api/file";
 import { useRoute } from "vue-router";
 import { appConfig } from "@/settings";
 import IdentityBinding from "./components/IdentityBinding.vue";
-import { useUserStoreHook } from "@/stores";
+import { useAccountDialogs } from "./composables/useAccountDialogs";
+import { formatValue, maskMobile, maskEmail } from "./utils/format";
+import { useUserStore } from "@/stores";
 
 import {
   Calendar,
@@ -376,42 +372,46 @@ interface SecurityItem {
   actions: SecurityAction[];
 }
 
-const userStore = useUserStoreHook();
+const userStore = useUserStore();
 
-const userProfile = ref<UserProfileDetail>({});
+// 加载前为空态，接口返回后整体替换；空态断言限定在此一处
+const userProfile = ref({} as UserProfileDetail);
 
-const enum DialogType {
-  ACCOUNT = "account",
-  PASSWORD = "password",
-  MOBILE = "mobile",
-  EMAIL = "email",
-}
+/**
+ * 加载个人中心用户信息
+ */
+const loadUserProfile = async () => {
+  const data = await UserAPI.getProfile();
+  userProfile.value = data;
+};
 
-const dialogState = reactive({
-  visible: false,
-  title: "",
-  type: "" as DialogType,
-});
-
-const userProfileFormRef = ref();
-const passwordChangeFormRef = ref();
-const mobileBindingFormRef = ref();
-const emailBindingFormRef = ref();
-
-const userProfileForm = reactive<UserProfileForm>({});
-const passwordChangeForm = reactive<PasswordChangeForm>({
-  oldPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-});
-const mobileUpdateForm = reactive<MobileUpdateForm>({ mobile: "", code: "", password: "" });
-const emailUpdateForm = reactive<EmailUpdateForm>({ email: "", code: "", password: "" });
-
-const mobileCountdown = ref(0);
-const mobileTimer = ref();
-
-const emailCountdown = ref(0);
-const emailTimer = ref();
+// 弹窗表单（资料/密码/手机/邮箱）状态与提交逻辑
+const {
+  DialogType,
+  dialogState,
+  userProfileFormRef,
+  passwordChangeFormRef,
+  mobileBindingFormRef,
+  emailBindingFormRef,
+  userProfileForm,
+  passwordChangeForm,
+  mobileUpdateForm,
+  emailUpdateForm,
+  mobileCountdown,
+  emailCountdown,
+  userProfileRules,
+  passwordChangeRules,
+  mobileBindingRules,
+  emailBindingRules,
+  handleOpenDialog,
+  handleUnbindMobile,
+  handleUnbindEmail,
+  handleSendMobileCode,
+  handleSendEmailCode,
+  handleSubmit,
+  handleCancel,
+  clearTimers,
+} = useAccountDialogs(userProfile, loadUserProfile);
 
 const recentLoginRecords = [
   {
@@ -433,59 +433,6 @@ const recentLoginRecords = [
     time: "2026-06-18 14:08",
   },
 ];
-
-const userProfileRules = {
-  nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
-};
-
-const passwordChangeRules = {
-  oldPassword: [{ required: true, message: "请输入原密码", trigger: "blur" }],
-  newPassword: [
-    { required: true, message: "请输入新密码", trigger: "blur" },
-    { min: 6, max: 20, message: "密码长度为 6 至 20 位", trigger: "blur" },
-  ],
-  confirmPassword: [
-    { required: true, message: "请再次输入新密码", trigger: "blur" },
-    {
-      validator: (_rule: unknown, value: string, callback: (error?: Error) => void) => {
-        if (value !== passwordChangeForm.newPassword) {
-          callback(new Error("两次输入的密码不一致"));
-          return;
-        }
-        callback();
-      },
-      trigger: "blur",
-    },
-  ],
-};
-
-// 手机号校验规则
-const mobileBindingRules = {
-  mobile: [
-    { required: true, message: "请输入手机号", trigger: "blur" },
-    {
-      pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-      message: "请输入正确的手机号码",
-      trigger: "blur",
-    },
-  ],
-  code: [{ required: true, message: "请输入验证码", trigger: "blur" }],
-  password: [{ required: true, message: "请输入当前密码", trigger: "blur" }],
-};
-
-// 邮箱校验规则
-const emailBindingRules = {
-  email: [
-    { required: true, message: "请输入邮箱", trigger: "blur" },
-    {
-      pattern: /\w[-\w.+]*@([A-Za-z0-9][-A-Za-z0-9]+\.)+[A-Za-z]{2,14}/,
-      message: "请输入正确的邮箱地址",
-      trigger: "blur",
-    },
-  ],
-  code: [{ required: true, message: "请输入验证码", trigger: "blur" }],
-  password: [{ required: true, message: "请输入当前密码", trigger: "blur" }],
-};
 
 const displayAvatar = computed(() => userProfile.value.avatar || userStore.userInfo.avatar || "");
 
@@ -666,7 +613,9 @@ const securityItems = computed<SecurityItem[]>(() => [
           {
             label: "解绑",
             type: "danger",
-            onClick: handleUnbindMobile,
+            onClick: () => {
+              void handleUnbindMobile();
+            },
           },
         ]
       : [
@@ -695,7 +644,9 @@ const securityItems = computed<SecurityItem[]>(() => [
           {
             label: "解绑",
             type: "danger",
-            onClick: handleUnbindEmail,
+            onClick: () => {
+              void handleUnbindEmail();
+            },
           },
         ]
       : [
@@ -708,42 +659,6 @@ const securityItems = computed<SecurityItem[]>(() => [
   },
 ]);
 
-/**
- * 空值统一显示占位符
- */
-function formatValue(value?: Date | string) {
-  return value ? String(value) : "-";
-}
-
-/**
- * 从弹窗结果里取出输入值
- */
-function getPromptValue(result: unknown) {
-  if (result && typeof result === "object" && "value" in result) {
-    return String(result.value || "");
-  }
-  return "";
-}
-
-/**
- * 手机号中间四位打码
- */
-function maskMobile(mobile?: string) {
-  if (!mobile) return "";
-  return mobile.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2");
-}
-
-/**
- * 邮箱名打码
- */
-function maskEmail(email?: string) {
-  if (!email) return "";
-  const [name, domain] = email.split("@");
-  if (!domain) return email;
-  if (name.length <= 2) return `${name[0] || ""}***@${domain}`;
-  return `${name.slice(0, 2)}***@${domain}`;
-}
-
 const mobileSecurityDesc = computed(() => {
   return userProfile.value.mobile
     ? `已绑定：${maskMobile(userProfile.value.mobile)}`
@@ -755,197 +670,6 @@ const emailSecurityDesc = computed(() => {
     ? `已绑定：${maskEmail(userProfile.value.email)}`
     : "未绑定邮箱，建议立即绑定";
 });
-
-/**
- * 打开账号/手机/邮箱修改弹窗
- */
-const handleOpenDialog = (type: DialogType) => {
-  dialogState.type = type;
-  dialogState.visible = true;
-  switch (type) {
-    case DialogType.ACCOUNT:
-      dialogState.title = "编辑资料";
-      userProfileForm.nickname = userProfile.value.nickname;
-      userProfileForm.avatar = userProfile.value.avatar;
-      userProfileForm.gender = userProfile.value.gender;
-      break;
-    case DialogType.PASSWORD:
-      dialogState.title = "修改密码";
-      break;
-    case DialogType.MOBILE:
-      dialogState.title = userProfile.value.mobile ? "更换手机号" : "绑定手机号";
-      mobileUpdateForm.mobile = "";
-      mobileUpdateForm.code = "";
-      mobileUpdateForm.password = "";
-      break;
-    case DialogType.EMAIL:
-      dialogState.title = userProfile.value.email ? "更换邮箱" : "绑定邮箱";
-      emailUpdateForm.email = "";
-      emailUpdateForm.code = "";
-      emailUpdateForm.password = "";
-      break;
-  }
-};
-
-/**
- * 解绑手机号
- */
-async function handleUnbindMobile() {
-  if (!userProfile.value.mobile) return;
-  try {
-    const result = await ElMessageBox.prompt("请输入当前密码以解绑手机号", "解绑手机号", {
-      type: "warning",
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      inputType: "password",
-      inputPlaceholder: "当前密码",
-      inputValidator: (val) => !!val || "请输入当前密码",
-    });
-    const value = getPromptValue(result);
-    await UserAPI.unbindMobile({ password: value });
-    ElMessage.success("手机号解绑成功");
-    await loadUserProfile();
-  } catch {
-    // ignore
-  }
-}
-
-/**
- * 解绑邮箱
- */
-async function handleUnbindEmail() {
-  if (!userProfile.value.email) return;
-  try {
-    const result = await ElMessageBox.prompt("请输入当前密码以解绑邮箱", "解绑邮箱", {
-      type: "warning",
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      inputType: "password",
-      inputPlaceholder: "当前密码",
-      inputValidator: (val) => !!val || "请输入当前密码",
-    });
-    const value = getPromptValue(result);
-    await UserAPI.unbindEmail({ password: value });
-    ElMessage.success("邮箱解绑成功");
-    await loadUserProfile();
-  } catch {
-    // ignore
-  }
-}
-
-/**
- * 发送手机验证码
- */
-function handleSendMobileCode() {
-  if (!mobileUpdateForm.mobile) {
-    ElMessage.error("请输入手机号");
-    return;
-  }
-  const reg = /^1[3-9]\d{9}$/;
-  if (!reg.test(mobileUpdateForm.mobile)) {
-    ElMessage.error("手机号格式不正确");
-    return;
-  }
-  UserAPI.sendMobileCode(mobileUpdateForm.mobile).then(() => {
-    ElMessage.success("验证码发送成功");
-    mobileCountdown.value = 60;
-    mobileTimer.value = setInterval(() => {
-      if (mobileCountdown.value > 0) {
-        mobileCountdown.value -= 1;
-      } else {
-        clearInterval(mobileTimer.value!);
-      }
-    }, 1000);
-  });
-}
-
-/**
- * 发送邮箱验证码
- */
-function handleSendEmailCode() {
-  if (!emailUpdateForm.email) {
-    ElMessage.error("请输入邮箱");
-    return;
-  }
-  const reg = /\w[-\w.+]*@([A-Za-z0-9][-A-Za-z0-9]+\.)+[A-Za-z]{2,14}/;
-  if (!reg.test(emailUpdateForm.email)) {
-    ElMessage.error("邮箱格式不正确");
-    return;
-  }
-
-  UserAPI.sendEmailCode(emailUpdateForm.email).then(() => {
-    ElMessage.success("验证码发送成功");
-    emailCountdown.value = 60;
-    emailTimer.value = setInterval(() => {
-      if (emailCountdown.value > 0) {
-        emailCountdown.value -= 1;
-      } else {
-        clearInterval(emailTimer.value!);
-      }
-    }, 1000);
-  });
-}
-
-/**
- * 提交弹窗表单
- */
-const handleSubmit = async () => {
-  try {
-    if (dialogState.type === DialogType.ACCOUNT) {
-      const valid = await userProfileFormRef.value?.validate();
-      if (!valid) return;
-
-      await UserAPI.updateProfile(userProfileForm);
-      ElMessage.success("账号资料修改成功");
-      dialogState.visible = false;
-      if (userProfileForm.nickname) {
-        userStore.userInfo.nickname = userProfileForm.nickname;
-      }
-      await loadUserProfile();
-    } else if (dialogState.type === DialogType.PASSWORD) {
-      const valid = await passwordChangeFormRef.value?.validate();
-      if (!valid) return;
-
-      await UserAPI.changePassword(passwordChangeForm);
-      dialogState.visible = false;
-      await userStore.redirectToLogin();
-    } else if (dialogState.type === DialogType.MOBILE) {
-      const valid = await mobileBindingFormRef.value?.validate();
-      if (!valid) return;
-
-      await UserAPI.bindOrChangeMobile(mobileUpdateForm);
-      ElMessage.success(userProfile.value.mobile ? "手机号更换成功" : "手机号绑定成功");
-      dialogState.visible = false;
-      await loadUserProfile();
-    } else if (dialogState.type === DialogType.EMAIL) {
-      const valid = await emailBindingFormRef.value?.validate();
-      if (!valid) return;
-
-      await UserAPI.bindOrChangeEmail(emailUpdateForm);
-      ElMessage.success(userProfile.value.email ? "邮箱更换成功" : "邮箱绑定成功");
-      dialogState.visible = false;
-      await loadUserProfile();
-    }
-  } catch {
-    // ignore
-  }
-};
-
-/**
- * 关闭弹窗并重置表单
- */
-const handleCancel = () => {
-  dialogState.visible = false;
-  if (dialogState.type === DialogType.ACCOUNT) {
-    userProfileFormRef.value?.resetFields();
-  } else if (dialogState.type === DialogType.PASSWORD) {
-    passwordChangeFormRef.value?.resetFields();
-  } else if (dialogState.type === DialogType.MOBILE) {
-    mobileBindingFormRef.value?.resetFields();
-  } else if (dialogState.type === DialogType.EMAIL) {
-    emailBindingFormRef.value?.resetFields();
-  }
-};
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -974,37 +698,15 @@ const handleFileChange = async (event: Event) => {
   target.value = "";
 };
 
-/**
- * 加载个人中心用户信息
- */
-const loadUserProfile = async () => {
-  const data = await UserAPI.getProfile();
-  userProfile.value = data;
-};
-
 const route = useRoute();
 const identityRef = ref<HTMLElement>();
 
 onMounted(async () => {
-  if (mobileTimer.value) {
-    clearInterval(mobileTimer.value);
-  }
-  if (emailTimer.value) {
-    clearInterval(emailTimer.value);
-  }
+  clearTimers();
   await loadUserProfile();
   // 从头像菜单或应用中心进入时定位到认证身份区块
   if (route.query.tab === "identity") {
     identityRef.value?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-});
-
-onBeforeUnmount(() => {
-  if (mobileTimer.value) {
-    clearInterval(mobileTimer.value);
-  }
-  if (emailTimer.value) {
-    clearInterval(emailTimer.value);
   }
 });
 </script>
@@ -1098,10 +800,6 @@ onBeforeUnmount(() => {
   right: -2px;
   bottom: -2px;
   border: 2px solid var(--content-bg);
-}
-
-.profile-avatar__input {
-  display: none;
 }
 
 .profile-page__layout {
@@ -1441,5 +1139,10 @@ onBeforeUnmount(() => {
   .profile-info__item {
     gap: 4px;
   }
+}
+
+.profile-dialog__actions {
+  display: inline-flex;
+  gap: 8px;
 }
 </style>

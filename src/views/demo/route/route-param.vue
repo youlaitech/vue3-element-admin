@@ -2,7 +2,7 @@
   <div class="page-container">
     <el-card class="page-content" shadow="never">
       <template #header>
-        <div class="flex items-center justify-between">
+        <div class="param-header">
           <span>当前视图（由 query 的 type 决定）</span>
           <code class="param-query">?type={{ currentType }}</code>
         </div>
@@ -22,9 +22,9 @@
 
       <el-row v-else :gutter="16">
         <el-col v-for="item in deptStats" :key="item.label" :span="6">
-          <div class="p-3 bg-[var(--el-fill-color-light)] rounded-md">
-            <div class="text-13px text-[var(--el-text-color-secondary)]">{{ item.label }}</div>
-            <div class="mt-1 text-20px font-600 text-[var(--el-color-primary)]">
+          <div class="param-stat">
+            <div class="param-stat__label">{{ item.label }}</div>
+            <div class="param-stat__value">
               {{ item.value }}
             </div>
           </div>
@@ -58,7 +58,7 @@ const currentType = computed(() => {
  * 切换视图：改 query，与菜单 params 并入 query 是同一机制
  */
 function switchView(value: string | number | boolean | undefined) {
-  router.replace({ query: { ...route.query, type: String(value) } });
+  void router.replace({ query: { ...route.query, type: String(value) } });
 }
 
 // staff 视图数据
@@ -78,7 +78,30 @@ const deptStats = [
 </script>
 
 <style lang="scss" scoped>
-/* 仅保留带状态与修饰符的样式，其余排版走原子类 */
+.param-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.param-stat {
+  padding: 12px;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+
+.param-stat__label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.param-stat__value {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--el-color-primary);
+}
+
 .param-query {
   padding: 2px 10px;
   font-family: var(--el-font-family-mono, monospace);

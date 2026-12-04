@@ -1,10 +1,10 @@
 <template>
   <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-      <div class="flex items-center gap-2">
+    <div class="dict-item-panel__toolbar">
+      <div class="dict-item-panel__toolbar-group">
         <el-input
           v-model="params.keywords"
-          class="w-56"
+          class="dict-item-panel__keyword"
           placeholder="字典标签/字典值"
           clearable
           @keyup.enter="handleQuery"
@@ -12,7 +12,7 @@
         <el-button type="primary" @click="handleQuery">搜索</el-button>
         <el-button @click="handleResetQuery">重置</el-button>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="dict-item-panel__toolbar-group">
         <el-button v-hasPerm="['sys:dict-item:create']" type="primary" @click="handleCreateClick()">
           新增
         </el-button>
@@ -129,11 +129,11 @@
       </el-form-item>
       <el-form-item>
         <template #label>
-          <div class="flex-y-center">
+          <div class="dict-item-panel__label">
             标签类型
             <el-tooltip>
               <template #content>回显样式，为空时则显示 '文本'</template>
-              <el-icon class="ml-1 cursor-pointer">
+              <el-icon class="dict-item-panel__hint-icon">
                 <QuestionFilled />
               </el-icon>
             </el-tooltip>
@@ -151,7 +151,7 @@
             </el-tag>
           </template>
           <el-option v-for="type in tagTypeOptions" :key="type" :label="type" :value="type">
-            <div flex-y-center gap-10px>
+            <div class="dict-item-panel__option">
               <el-tag :type="type">{{ formData.label ?? "字典标签" }}</el-tag>
               <span>{{ type }}</span>
             </div>
@@ -170,23 +170,21 @@
 </template>
 
 <script setup lang="ts">
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { FullScreen, QuestionFilled, Refresh } from "@element-plus/icons-vue";
+import type { FormInstance, FormRules } from "element-plus";
 
 import DictAPI from "@/api/system/dict";
 import type { DictItem, DictItemForm, DictItemQuery } from "@/api/system/dict";
 import { usePageTable, useTableSelection } from "@/composables";
 import { CommonStatus } from "@/enums";
-import { useDictStoreHook } from "@/stores/dict";
+import { useDictStore } from "@/stores/dict";
 
 defineOptions({
   name: "DictItemPanel",
   inheritAttrs: false,
 });
 
-/**
- * 字典项面板
- */
+// 字典项面板
 const props = defineProps({
   /** 当前字典编码 */
   dictCode: {
@@ -195,7 +193,7 @@ const props = defineProps({
   },
 });
 
-const dictStore = useDictStoreHook();
+const dictStore = useDictStore();
 
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
@@ -306,10 +304,7 @@ function invalidateDictCache(): void {
  * 校验并提交字典项表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await dictItemFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await dictItemFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   formData.dictCode = props.dictCode;
@@ -326,7 +321,7 @@ async function handleSubmit(): Promise<void> {
     }
     closeDialog();
     invalidateDictCache();
-    handleQuery();
+    void handleQuery();
   } finally {
     loading.value = false;
   }
@@ -360,18 +355,53 @@ async function handleDelete(id?: string): Promise<void> {
     await DictAPI.deleteDictItems(props.dictCode, itemIds);
     ElMessage.success("删除成功");
     invalidateDictCache();
-    handleResetQuery();
+    void handleResetQuery();
   } finally {
     loading.value = false;
   }
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 </script>
 
 <style lang="scss" scoped>
+.dict-item-panel__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dict-item-panel__toolbar-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dict-item-panel__keyword {
+  width: 224px;
+}
+
+.dict-item-panel__label {
+  display: flex;
+  align-items: center;
+}
+
+.dict-item-panel__hint-icon {
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+.dict-item-panel__option {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .dict-item-panel__plain {
   font-size: 13px;
   color: var(--el-text-color-placeholder);

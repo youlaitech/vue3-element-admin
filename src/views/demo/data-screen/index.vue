@@ -1,12 +1,12 @@
 <template>
-  <div class="dataScreen-container">
+  <div class="data-screen-container">
     <!-- 适配屏幕容器：按 1920×1080 设计稿等比缩放 -->
-    <div v-fit-screen pt-10px flex flex-col>
+    <div v-fit-screen class="data-screen-body">
       <!-- 头部区域 -->
       <DataScreenHeader />
 
       <!-- 图表区域 -->
-      <div flex-1 p-10px flex gap="10px" relative>
+      <div class="data-screen-chart-area">
         <!-- 漂浮地图 -->
         <MapChart />
         <!-- 左侧图表 -->
@@ -20,9 +20,9 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { Directive } from "vue";
-import DataScreenHeader from "./components/DataScreenHeader.vue";
+import DataScreenHeader from "./components/data-screen-header.vue";
 
 import "./assets/styles/index.scss";
 
@@ -73,3 +73,19 @@ const vFitScreen: Directive<HTMLElement> = {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+.data-screen-body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.data-screen-chart-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  padding: 10px;
+}
+</style>

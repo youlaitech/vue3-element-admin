@@ -1,3 +1,5 @@
+import type { RouteMeta } from "vue-router";
+
 /**
  * 菜单查询参数
  */
@@ -19,17 +21,15 @@ export interface MenuItem {
   /** ICON */
   icon?: string;
   /** 菜单 ID */
-  id?: string;
+  id: string;
   /** 菜单名称 */
-  name?: string;
+  name: string;
   /** 父菜单 ID */
   parentId?: string;
   /** 路由名称 */
   routeName?: string;
   /** 路由路径 */
   routePath?: string;
-  /** 路由路径 */
-  path?: string;
   /** 按钮权限标识 */
   perm?: string;
   /** 跳转路径 */
@@ -41,7 +41,7 @@ export interface MenuItem {
   /** 菜单排序(数字越小排名越靠前) */
   sort?: number;
   /** 菜单类型（C-目录 M-菜单 E-外链 B-按钮） */
-  type?: string;
+  type: string;
   /** 菜单是否可见(1:显示;0:隐藏) */
   visible?: number;
   /** 菜单范围(1=平台 2=业务) */
@@ -60,8 +60,6 @@ export interface MenuForm {
   name?: string;
   /** 菜单类型（C-目录 M-菜单 E-外链 B-按钮） */
   type?: string;
-  /** 路由路径 */
-  path?: string;
   /** 路由名称（用于前端路由名） */
   routeName?: string;
   /** 路由路径（可用于自定义路由字段） */
@@ -117,7 +115,7 @@ export interface RouteItem {
   /** 路由路径 */
   path?: string;
   /** 路由属性 */
-  meta?: Meta;
+  meta?: MenuMeta;
   /** 跳转链接 */
   redirect?: string;
 }
@@ -125,19 +123,7 @@ export interface RouteItem {
 /**
  * 路由属性
  */
-export interface Meta {
-  /** 是否隐藏(true-是 false-否) */
-  hidden?: boolean;
-  /** ICON */
-  icon?: string;
-  /** 【菜单】是否开启页面缓存 */
-  keepAlive?: boolean;
-  /** 路由参数 */
-  params?: Record<string, unknown>;
-  /** 外链地址 */
-  externalUrl?: string;
-  /** 角色集合 */
-  roles?: string[];
-  /** 路由 title */
-  title?: string;
-}
+export type MenuMeta = Pick<
+  RouteMeta,
+  "title" | "icon" | "hidden" | "keepAlive" | "params" | "externalUrl" | "roles"
+>;

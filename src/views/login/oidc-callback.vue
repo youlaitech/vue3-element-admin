@@ -119,7 +119,7 @@ async function completeLogin(): Promise<void> {
 onMounted(completeLogin);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .oidc-callback {
   display: grid;
   place-items: center;

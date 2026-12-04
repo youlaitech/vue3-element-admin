@@ -17,7 +17,7 @@ export interface DeptItem {
   /** 创建时间 */
   createTime?: Date;
   /** 部门 ID */
-  id?: string;
+  id: string;
   /** 部门名称 */
   name?: string;
   /** 父部门 ID */

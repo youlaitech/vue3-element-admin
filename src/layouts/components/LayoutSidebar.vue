@@ -22,7 +22,7 @@
   </el-menu>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useRoute } from "vue-router";
 import path from "path-browserify";
 import type { MenuInstance } from "element-plus";
@@ -33,9 +33,7 @@ import { isExternal } from "@/utils/index";
 import LayoutSidebarItem from "./LayoutSidebarItem.vue";
 import variables from "@/styles/variables.module.scss";
 
-/**
- * 侧边栏导航：菜单数据与展示模式（垂直/水平）
- */
+// 侧边栏导航：菜单数据与展示模式（垂直/水平）
 const props = defineProps({
   data: {
     type: Array as PropType<RouteRecordRaw[]>,
@@ -150,7 +148,7 @@ watch(
 watch(
   () => activeMenuPath.value,
   () => {
-    nextTick(() => {
+    void nextTick(() => {
       syncActiveParentMenus();
     });
   },
@@ -161,7 +159,7 @@ watch(
 watch(
   () => currentRoute.path,
   () => {
-    nextTick(() => {
+    void nextTick(() => {
       syncActiveParentMenus();
     });
   },
@@ -173,7 +171,7 @@ watch(
 function syncActiveParentMenus() {
   if (!menuRef.value?.$el) return;
 
-  nextTick(() => {
+  void nextTick(() => {
     try {
       const menuEl = menuRef.value?.$el as HTMLElement;
       if (!menuEl) return;
@@ -210,7 +208,7 @@ function syncActiveParentMenus() {
         }
       });
     } catch (error) {
-      console.error("Error updating parent menu styles:", error);
+      console.error("更新父级菜单样式失败：", error);
     }
   });
 }

@@ -14,7 +14,7 @@ export interface TenantPlanQuery extends PageQuery {
  * 租户套餐分页对象
  */
 export interface TenantPlanItem {
-  id?: number;
+  id: number;
   name?: string;
   code?: string;
   status?: number;

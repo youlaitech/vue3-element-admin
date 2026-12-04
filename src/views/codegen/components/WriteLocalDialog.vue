@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="modelValue" title="写入本地项目" width="640px" class="write-local-dialog">
+  <el-dialog v-model="modelValue" title="写入本地项目" width="600px" class="write-local-dialog">
     <div class="dialog-body">
       <!-- 浏览器不支持提示 -->
       <el-alert
@@ -27,7 +27,7 @@
             :model-value="frontendDirPath"
             placeholder="点击右侧按钮选择前端项目根目录"
             readonly
-            class="dir-input"
+            class="flex-1"
           >
             <template #prefix>
               <el-icon><FolderOpened /></el-icon>
@@ -47,7 +47,7 @@
             :model-value="backendDirPath"
             placeholder="点击右侧按钮选择后端项目根目录"
             readonly
-            class="dir-input"
+            class="flex-1"
           >
             <template #prefix>
               <el-icon><FolderOpened /></el-icon>
@@ -72,7 +72,7 @@
           <el-radio-group
             :model-value="writeScope"
             size="small"
-            @update:model-value="emit('update:writeScope', $event as any)"
+            @update:model-value="handleWriteScopeChange"
           >
             <el-radio-button value="all">
               <el-icon><Grid /></el-icon>
@@ -94,7 +94,7 @@
           <el-radio-group
             :model-value="overwriteMode"
             size="small"
-            @update:model-value="emit('update:overwriteMode', $event as any)"
+            @update:model-value="handleOverwriteModeChange"
           >
             <el-radio-button value="overwrite">直接覆盖</el-radio-button>
             <el-radio-button value="skip">跳过已存在</el-radio-button>
@@ -131,11 +131,19 @@
 </template>
 
 <script setup lang="ts">
+import {
+  Cpu,
+  Download,
+  Folder,
+  FolderAdd,
+  FolderOpened,
+  Grid,
+  Monitor,
+  SetUp,
+} from "@element-plus/icons-vue";
 const modelValue = defineModel<boolean>({ required: true });
 
-/**
- * 写入本地弹窗：选择目录并落盘
- */
+// 写入本地弹窗：选择目录并落盘
 const props = defineProps<{
   supportsFSAccess: boolean;
   frontendDirPath: string;
@@ -147,9 +155,7 @@ const props = defineProps<{
   canWriteToLocal: boolean;
 }>();
 
-/**
- * 上抛写入范围、覆盖模式与目录选择
- */
+// 上抛写入范围、覆盖模式与目录选择
 const emit = defineEmits<{
   "update:writeScope": [val: "all" | "frontend" | "backend"];
   "update:overwriteMode": [val: "overwrite" | "skip" | "ifChanged"];
@@ -157,6 +163,24 @@ const emit = defineEmits<{
   pickBackendDir: [];
   confirmWrite: [];
 }>();
+
+/**
+ * 写入范围选项变化
+ */
+function handleWriteScopeChange(value: unknown): void {
+  if (value === "all" || value === "frontend" || value === "backend") {
+    emit("update:writeScope", value);
+  }
+}
+
+/**
+ * 覆盖策略选项变化
+ */
+function handleOverwriteModeChange(value: unknown): void {
+  if (value === "overwrite" || value === "skip" || value === "ifChanged") {
+    emit("update:overwriteMode", value);
+  }
+}
 
 // 根据写入范围检查目录是否都选好了
 const dirReady = computed(() => {
@@ -170,7 +194,7 @@ const dirReady = computed(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .write-local-dialog {
   :deep(.el-dialog__body) {
     padding: 8px 24px 16px;
@@ -208,10 +232,6 @@ const dirReady = computed(() => {
           width: 50px;
         }
 
-        .dir-input {
-          flex: 1;
-        }
-
         :deep(.el-button) {
           display: inline-flex;
           gap: 4px;
@@ -234,12 +254,6 @@ const dirReady = computed(() => {
           width: 60px;
           font-size: 13px;
           color: var(--el-text-color-regular);
-        }
-
-        :deep(.el-radio-button__inner) {
-          display: inline-flex;
-          gap: 4px;
-          align-items: center;
         }
       }
     }

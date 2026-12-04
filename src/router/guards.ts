@@ -73,7 +73,7 @@ export function setupPermissionGuard() {
         to.meta.title = title;
       }
     } catch (error) {
-      console.error("Route guard error:", error);
+      console.error("路由守卫执行失败：", error);
 
       const userStore = useUserStore();
       // 会话失效已由请求拦截器统一清状态并跳登录页，这里不再重复导航
@@ -82,7 +82,7 @@ export function setupPermissionGuard() {
         return false;
       }
 
-      await userStore.resetAllState();
+      userStore.resetAllState();
       NProgress.done();
       return "/login";
     }

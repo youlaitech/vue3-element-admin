@@ -88,14 +88,14 @@ const icons = ref(ElementPlusIconsVue);
 /**
  * 生成 svg 图标的使用代码
  */
-function generateIconCode(symbol: any) {
+function generateIconCode(symbol: string) {
   return `<div class="i-svg:${symbol}" />`;
 }
 
 /**
  * 生成 Element Plus 图标的使用代码
  */
-function generateElementIconCode(symbol: any) {
+function generateElementIconCode(symbol: string) {
   return `<el-icon><${symbol} /></el-icon>`;
 }
 </script>

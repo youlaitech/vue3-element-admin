@@ -20,7 +20,7 @@ const UserAPI = {
    * 获取当前用户资料、角色与权限
    */
   getInfo() {
-    return request<unknown, UserInfo>({
+    return request<UserInfo>({
       url: `${USER_BASE_URL}/me`,
       method: "get",
     });
@@ -30,7 +30,7 @@ const UserAPI = {
    * 获取用户分页列表
    */
   getPage(queryParams: UserQuery) {
-    return request<unknown, PageResult<UserItem>>({
+    return request<PageResult<UserItem>>({
       url: USER_BASE_URL,
       method: "get",
       params: queryParams,
@@ -41,7 +41,7 @@ const UserAPI = {
    * 获取用户表单详情
    */
   getFormData(userId: string) {
-    return request<unknown, UserForm>({
+    return request<UserForm>({
       url: `${USER_BASE_URL}/${userId}/form`,
       method: "get",
     });
@@ -130,7 +130,7 @@ const UserAPI = {
   import(file: File) {
     const formData = new FormData();
     formData.append("file", file);
-    return request<unknown, ExcelResult>({
+    return request<ExcelResult>({
       url: `${USER_BASE_URL}/import`,
       method: "post",
       data: formData,
@@ -144,7 +144,7 @@ const UserAPI = {
    * 获取个人中心用户信息
    */
   getProfile() {
-    return request<unknown, UserProfileDetail>({
+    return request<UserProfileDetail>({
       url: `${USER_BASE_URL}/profile`,
       method: "get",
     });
@@ -242,7 +242,7 @@ const UserAPI = {
    * 获取用户下拉列表
    */
   getOptions() {
-    return request<unknown, OptionItem[]>({
+    return request<OptionItem[]>({
       url: `${USER_BASE_URL}/options`,
       method: "get",
     });

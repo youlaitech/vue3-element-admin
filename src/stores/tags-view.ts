@@ -160,8 +160,8 @@ export const useTagsViewStore = defineStore("tagsView", () => {
    */
   function delView(view: TagView): Promise<TagsViewResult> {
     return new Promise((resolve) => {
-      delVisitedView(view);
-      delCachedView(view);
+      void delVisitedView(view);
+      void delCachedView(view);
       resolve({
         visitedViews: [...visitedViews.value],
         cachedViews: [...cachedViews.value],
@@ -174,8 +174,8 @@ export const useTagsViewStore = defineStore("tagsView", () => {
    */
   function delOtherViews(view: TagView): Promise<TagsViewResult> {
     return new Promise((resolve) => {
-      delOtherVisitedViews(view);
-      delOtherCachedViews(view);
+      void delOtherVisitedViews(view);
+      void delOtherCachedViews(view);
       resolve({
         visitedViews: [...visitedViews.value],
         cachedViews: [...cachedViews.value],
@@ -290,7 +290,7 @@ export const useTagsViewStore = defineStore("tagsView", () => {
       keepAlive: route.meta?.keepAlive,
       query: route.query,
     };
-    delView(tags).then((res) => {
+    void delView(tags).then((res) => {
       if (isActive(tags)) {
         toLastView(res.visitedViews, tags);
       }
@@ -310,15 +310,15 @@ export const useTagsViewStore = defineStore("tagsView", () => {
   function toLastView(visitedViews: TagView[], view?: TagView) {
     const latestView = visitedViews.slice(-1)[0];
     if (latestView && latestView.fullPath) {
-      router.push(latestView.fullPath);
+      void router.push(latestView.fullPath);
     } else {
       // now the default is to redirect to the home page if there is no tags-view,
       // you can adjust it according to your needs.
       if (view?.name === "Dashboard") {
         // to reload home page
-        router.replace("/redirect" + view.fullPath);
+        void router.replace("/redirect" + view.fullPath);
       } else {
-        router.push("/");
+        void router.push("/");
       }
     }
   }

@@ -89,12 +89,12 @@
                 </el-tooltip>
 
                 <el-form-item prop="captchaCode">
-                  <div class="flex w-full gap-12px">
+                  <div class="login-card__captcha-row">
                     <el-input
                       ref="captchaInputRef"
                       v-model.trim="loginFormData.captchaCode"
                       placeholder="验证码"
-                      class="min-w-0 flex-1"
+                      class="login-card__captcha-input"
                       @keyup.enter="handleLoginSubmit"
                     >
                       <template #prefix>
@@ -143,7 +143,7 @@
                 <div class="login-card__demo-title">
                   工作流演示账号 · 密码统一 123456，点击直接填入
                 </div>
-                <div class="flex flex-wrap gap-8px">
+                <div class="login-card__demo-list">
                   <button
                     v-for="account in demoAccounts"
                     :key="account.username"
@@ -158,7 +158,7 @@
 
               <div class="login-card__alt">
                 <div class="login-card__alt-divider">其他登录方式</div>
-                <div class="flex gap-12px">
+                <div class="login-card__alt-list">
                   <button class="login-card__alt-btn" @click="component = 'qrcode'">
                     <span class="i-svg:scan login-card__alt-icon" />
                     扫码登录
@@ -193,7 +193,7 @@
 <script setup lang="ts">
 defineOptions({ name: "LoginPage", inheritAttrs: false });
 
-import { Clock, Lock, Loading, Refresh, User } from "@element-plus/icons-vue";
+import { Clock, Loading, Lock, Refresh, User } from "@element-plus/icons-vue";
 import type { FormInstance, InputInstance } from "element-plus";
 import AuthAPI, { OIDC_AUTHORIZATION_URL } from "@/api/auth";
 import type { LoginRequest } from "@/api/auth";
@@ -260,7 +260,7 @@ function fillDemoAccount(account: { username: string }): void {
  */
 function getCaptcha() {
   codeLoading.value = true;
-  AuthAPI.getCaptcha()
+  void AuthAPI.getCaptcha()
     .then((d) => {
       loginFormData.value.captchaId = d.captchaId;
       captchaBase64.value = d.captchaBase64;
@@ -272,10 +272,7 @@ function getCaptcha() {
  * 提交登录表单
  */
 async function handleLoginSubmit() {
-  const valid = await loginFormRef.value?.validate().then(
-    () => true,
-    () => false,
-  );
+  const valid = await loginFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
   loading.value = true;
@@ -322,9 +319,28 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-$text-primary: #273248;
-$text-secondary: #667085;
-$text-muted: #98a2b3;
+.login-card__captcha-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.login-card__captcha-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-card__demo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.login-card__alt-list {
+  display: flex;
+  gap: 12px;
+}
+
 $input-h: 44px;
 
 .login-page {
@@ -545,7 +561,7 @@ $input-h: 44px;
     margin: 0;
     font-size: 18px;
     line-height: 1.6;
-    color: #475569;
+    color: var(--el-text-color-regular);
   }
 
   &__features {
@@ -641,14 +657,14 @@ $input-h: 44px;
     font-size: 28px;
     font-weight: 750;
     line-height: 1.1;
-    color: $text-primary;
+    color: var(--el-text-color-primary);
     letter-spacing: 0;
   }
 
   &__desc {
     margin: 10px 0 28px;
     font-size: 15px;
-    color: $text-muted;
+    color: var(--el-text-color-secondary);
   }
 
   &__prefix-icon {
@@ -688,11 +704,6 @@ $input-h: 44px;
       }
     }
 
-    &:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
-      outline-offset: 2px;
-    }
-
     img {
       display: block;
       width: 100%;
@@ -715,7 +726,7 @@ $input-h: 44px;
     justify-content: space-between;
     margin-bottom: 22px;
     font-size: 14px;
-    color: $text-secondary;
+    color: var(--el-text-color-regular);
 
     a {
       font-weight: 500;
@@ -731,7 +742,7 @@ $input-h: 44px;
 
   &__submit {
     width: 100%;
-    height: 44px;
+    height: $input-h;
     font-size: 16px;
     font-weight: 600;
     border-radius: 8px;
@@ -748,11 +759,6 @@ $input-h: 44px;
     &:active {
       transform: translateY(0);
     }
-
-    &:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
-      outline-offset: 2px;
-    }
   }
 
   &__demo {
@@ -761,14 +767,14 @@ $input-h: 44px;
     &-title {
       margin-bottom: 10px;
       font-size: 12px;
-      color: $text-muted;
+      color: var(--el-text-color-secondary);
     }
 
     &-chip {
       height: 28px;
       padding: 0 12px;
       font-size: 12px;
-      color: $text-secondary;
+      color: var(--el-text-color-regular);
       cursor: pointer;
       background: color-mix(in srgb, var(--el-color-primary) 5%, transparent);
       border: 1px solid color-mix(in srgb, var(--el-color-primary) 16%, transparent);
@@ -783,11 +789,6 @@ $input-h: 44px;
         background: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
         border-color: color-mix(in srgb, var(--el-color-primary) 40%, transparent);
       }
-
-      &:focus-visible {
-        outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
-        outline-offset: 2px;
-      }
     }
   }
 
@@ -801,7 +802,7 @@ $input-h: 44px;
       align-items: center;
       margin-bottom: 14px;
       font-size: 13px;
-      color: $text-muted;
+      color: var(--el-text-color-secondary);
 
       &::before,
       &::after {
@@ -818,10 +819,10 @@ $input-h: 44px;
       gap: 8px;
       align-items: center;
       justify-content: center;
-      height: 44px;
+      height: $input-h;
       padding: 0;
       font-size: 14px;
-      color: $text-secondary;
+      color: var(--el-text-color-regular);
       cursor: pointer;
       background: rgb(255 255 255 / 80%);
       border: 1px solid color-mix(in srgb, var(--brand-deep) 10%, transparent);
@@ -839,11 +840,6 @@ $input-h: 44px;
         background: #fff;
         border-color: color-mix(in srgb, var(--el-color-primary) 35%, transparent);
         box-shadow: 0 4px 12px color-mix(in srgb, var(--el-color-primary) 14%, transparent);
-      }
-
-      &:focus-visible {
-        outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
-        outline-offset: 2px;
       }
     }
 
@@ -865,7 +861,15 @@ $input-h: 44px;
 .login-footer {
   flex-shrink: 0;
   font-size: 12px;
-  color: $text-muted;
+  color: var(--el-text-color-secondary);
+}
+
+.login-card__captcha:focus-visible,
+.login-card__submit:focus-visible,
+.login-card__demo-chip:focus-visible,
+.login-card__alt-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
+  outline-offset: 2px;
 }
 
 .dark .login-page {
@@ -928,10 +932,6 @@ $input-h: 44px;
     color: #fff;
   }
 
-  &__desc {
-    color: rgb(255 255 255 / 65%);
-  }
-
   &__feature {
     color: rgb(255 255 255 / 85%);
 
@@ -954,20 +954,7 @@ $input-h: 44px;
 .dark .login-card {
   background: #0b1020;
 
-  &__title {
-    color: rgb(255 255 255 / 85%);
-  }
-
-  &__desc {
-    color: rgb(255 255 255 / 30%);
-  }
-
-  &__demo-title {
-    color: rgb(255 255 255 / 35%);
-  }
-
   &__demo-chip {
-    color: rgb(255 255 255 / 70%);
     background: rgb(255 255 255 / 6%);
     border-color: rgb(255 255 255 / 14%);
 
@@ -979,8 +966,6 @@ $input-h: 44px;
   }
 
   &__alt-divider {
-    color: rgb(255 255 255 / 20%);
-
     &::before,
     &::after {
       background: rgb(255 255 255 / 12%);
@@ -988,7 +973,6 @@ $input-h: 44px;
   }
 
   &__alt-btn {
-    color: rgb(255 255 255 / 65%);
     background: rgb(255 255 255 / 6%);
     border-color: rgb(255 255 255 / 12%);
     box-shadow: none;
@@ -999,10 +983,6 @@ $input-h: 44px;
       border-color: rgb(255 255 255 / 24%);
     }
   }
-}
-
-.dark .login-footer {
-  color: rgb(255 255 255 / 15%);
 }
 
 .fade-slide-enter-active,

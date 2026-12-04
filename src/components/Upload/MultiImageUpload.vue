@@ -54,14 +54,13 @@
   />
 </template>
 <script setup lang="ts">
+import { Delete, Plus, ZoomIn } from "@element-plus/icons-vue";
 import type { UploadRawFile, UploadRequestOptions, UploadUserFile } from "element-plus";
 import FileAPI from "@/api/file";
 import type { FileInfo } from "@/api/file";
 import { useUploadQueue } from "./useUploadQueue";
 
-/**
- * 多图上传：图片卡片列表与预览
- */
+// 多图上传：图片卡片列表与预览
 const props = defineProps({
   /** 请求携带的额外参数 */
   data: {
@@ -189,7 +188,7 @@ const handlePreviewClose = () => {
 };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .image-action {
   padding: 0;
   margin: 0 8px;

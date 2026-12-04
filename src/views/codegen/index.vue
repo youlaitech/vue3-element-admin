@@ -23,7 +23,7 @@ const tableListRef = ref();
 function handleOpenDrawer(tableName: string) {
   drawerTitle.value = `${tableName} 代码生成`;
   drawerVisible.value = true;
-  nextTick(() => {
+  void nextTick(() => {
     drawerRef.value?.open(tableName);
   });
 }

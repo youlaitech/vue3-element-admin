@@ -2,7 +2,7 @@
 <template>
   <div class="page-container">
     <el-button
-      class="mb-[20px]"
+      class="demo-source"
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/wang-editor.vue"
       target="_blank"
@@ -10,7 +10,7 @@
       type="info"
       size="small"
     >
-      <el-icon class="mr-1"><Link /></el-icon>
+      <el-icon class="demo-source__icon"><Link /></el-icon>
       示例源码
     </el-button>
     <WangEditor v-model="value" height="400px" />
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "WangEditor",
 });
@@ -32,3 +33,13 @@ import WangEditor from "@/components/WangEditor/index.vue";
 
 const value = ref("初始化内容");
 </script>
+
+<style lang="scss" scoped>
+.demo-source {
+  margin-bottom: 20px;
+}
+
+.demo-source__icon {
+  margin-right: 4px;
+}
+</style>

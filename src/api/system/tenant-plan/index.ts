@@ -9,7 +9,7 @@ const TenantPlanAPI = {
    * 获取租户套餐分页数据
    */
   getPage(queryParams?: TenantPlanQuery) {
-    return request<unknown, PageResult<TenantPlanItem>>({
+    return request<PageResult<TenantPlanItem>>({
       url: TENANT_PLAN_BASE_URL,
       method: "get",
       params: queryParams,
@@ -20,7 +20,7 @@ const TenantPlanAPI = {
    * 获取租户套餐表单数据
    */
   getFormData(planId: string) {
-    return request<unknown, TenantPlanForm>({
+    return request<TenantPlanForm>({
       url: `${TENANT_PLAN_BASE_URL}/${planId}/form`,
       method: "get",
     });
@@ -51,7 +51,7 @@ const TenantPlanAPI = {
    * 获取租户方案下拉选项
    */
   getOptions() {
-    return request<unknown, OptionItem[]>({
+    return request<OptionItem[]>({
       url: `${TENANT_PLAN_BASE_URL}/options`,
       method: "get",
     });
@@ -61,7 +61,7 @@ const TenantPlanAPI = {
    * 获取方案菜单 ID 集合
    */
   getPlanMenuIds(planId: number) {
-    return request<unknown, number[]>({
+    return request<number[]>({
       url: `${TENANT_PLAN_BASE_URL}/${planId}/menuIds`,
       method: "get",
     });

@@ -75,9 +75,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
 import { MagicStick, Refresh, RefreshLeft, Search } from "@element-plus/icons-vue";
-import { ElMessage, ElMessageBox, type FormInstance } from "element-plus";
+import { onMounted } from "vue";
+import type { FormInstance } from "element-plus";
 
 import GeneratorAPI from "@/api/codegen";
 import type { TableItem, TableQuery } from "@/api/codegen";
@@ -86,9 +86,7 @@ import { usePageTable } from "@/composables";
 // 表已配置代码生成（1:是;0:否）
 const TABLE_CONFIGURED = 1;
 
-/**
- * 上抛生成与重置配置操作
- */
+// 上抛生成与重置配置操作
 const emit = defineEmits<{
   generate: [tableName: string];
   "reset-config": [tableName: string];
@@ -97,7 +95,6 @@ const emit = defineEmits<{
 const queryFormRef = ref<FormInstance>();
 
 // ── 分页表格状态 ────────────────────────────────────────────
-// 分页表格数据管理
 const { loading, list, total, params, fetchData, handleQuery, handleResetQuery } = usePageTable<
   TableItem,
   TableQuery
@@ -124,11 +121,11 @@ async function handleResetConfig(tableName: string): Promise<void> {
 
   await GeneratorAPI.resetGenConfig(tableName);
   ElMessage.success("重置成功");
-  handleQuery();
+  void handleQuery();
 }
 
 onMounted(() => {
-  handleQuery();
+  void handleQuery();
 });
 
 /**

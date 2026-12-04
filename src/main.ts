@@ -10,7 +10,6 @@ import { setupRouter } from "@/router";
 import { setupStore } from "@/stores";
 import { setupI18n } from "@/lang";
 import { setupFormCreate } from "@/plugins/form-create";
-import * as ElementPlusIcons from "@element-plus/icons-vue";
 import { setupPermissionGuard } from "@/router/guards";
 
 const app = createApp(App);
@@ -20,8 +19,6 @@ setupI18n(app);
 setupRouter(app);
 setupStore(app);
 setupFormCreate(app);
-
-Object.entries(ElementPlusIcons).forEach(([name, comp]) => app.component(name, comp));
 
 setupPermissionGuard();
 

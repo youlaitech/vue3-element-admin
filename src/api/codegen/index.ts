@@ -23,7 +23,7 @@ const GeneratorAPI = {
    * 获取数据表分页列表
    */
   getTablePage(params: TableQuery) {
-    return request<unknown, PageResult<TableItem>>({
+    return request<PageResult<TableItem>>({
       url: `${GENERATOR_BASE_URL}/table`,
       method: "get",
       params,
@@ -34,7 +34,7 @@ const GeneratorAPI = {
    * 获取代码生成配置
    */
   getGenConfig(tableName: string) {
-    return request<unknown, GenConfigForm>({
+    return request<GenConfigForm>({
       url: `${GENERATOR_BASE_URL}/${tableName}/config`,
       method: "get",
     });
@@ -44,7 +44,7 @@ const GeneratorAPI = {
    * AI 推断代码生成配置，未开启 AI 时返回业务异常
    */
   aiFillConfig(tableName: string, requirement?: string) {
-    return request<unknown, GenConfigForm>({
+    return request<GenConfigForm>({
       url: `${GENERATOR_BASE_URL}/${tableName}/ai-config`,
       method: "post",
       data: requirement ? { requirement } : undefined,
@@ -66,7 +66,7 @@ const GeneratorAPI = {
    * 获取代码生成预览数据
    */
   getPreviewData(tableName: string, pageType?: "classic" | "crud", type?: "ts" | "js") {
-    return request<unknown, GeneratorPreviewItem[]>({
+    return request<GeneratorPreviewItem[]>({
       url: `${GENERATOR_BASE_URL}/${tableName}/preview`,
       method: "get",
       params: buildCodegenParams(pageType, type),

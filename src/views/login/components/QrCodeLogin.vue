@@ -54,28 +54,20 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 // → done(已登录) / expired(过期或已使用) / canceled(APP 取消)
 type State = "loading" | "waiting" | "scanned" | "expired" | "canceled" | "done";
 
-/**
- * 切换登录方式
- */
+// 切换登录方式
 const emit = defineEmits<{ (e: "switch", mode: "login"): void }>();
 
 const userStore = useUserStore();
 const route = useRoute();
 
-// 二维码画布元素引用，renderQrCode 把 ticket 绘进它
 const canvasRef = ref<HTMLCanvasElement>();
-// 当前界面状态，驱动模板中遮罩层的显隐
 const state = ref<State>("loading");
-// 扫码用户脱敏昵称与头像，scanned 状态展示
 const nickname = ref("");
 const avatar = ref("");
 
-// 当前票据，轮询与登录换令牌都依赖它
 let ticket = "";
-// 轮询定时器句柄，组件卸载或停止轮询时清空
 let pollTimer: ReturnType<typeof setTimeout> | null = null;
 
-// 轮询间隔（毫秒）
 const QR_POLL_INTERVAL = 2000;
 
 /**
@@ -110,7 +102,9 @@ async function renderQrCode(payload: string) {
  */
 function startPolling() {
   stopPolling();
-  pollTimer = setTimeout(pollOnce, QR_POLL_INTERVAL);
+  pollTimer = setTimeout(() => {
+    void pollOnce();
+  }, QR_POLL_INTERVAL);
 }
 
 /**
@@ -152,7 +146,7 @@ function handleStatus(res: QrCodeStatusResult) {
       startPolling();
       break;
     case "CONFIRMED":
-      doLogin();
+      void doLogin();
       break;
     case "CANCELED":
       state.value = "canceled";

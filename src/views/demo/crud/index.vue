@@ -166,7 +166,7 @@ const tableConfig: CrudTableConfig<UserQuery, UserItem> = {
 // 表单配置
 const formConfig: CrudFormConfig<UserForm> = {
   title: ({ mode }) => ({ create: "新增用户", edit: "编辑用户", view: "查看用户" })[mode],
-  dialog: { width: 560 },
+  dialog: { width: "600px" },
   /**
    * 保存用户，更新目标使用打开表单时的主键
    */

@@ -2,14 +2,16 @@
  * 样式总入口
  */
 
-// 1. 基础与主题层
+// @use 顺序决定覆盖顺序，不可调整
+
+// 基础与主题层
 @use "./theme";
 @use "./reset";
 
-// 2. 第三方适配层
+// 第三方适配层
 @use "./element-plus-overrides";
 @use "./vendors";
 
-// 3. 布局与页面层
+// 布局与页面层
 @use "./layout";
 @use "./page";

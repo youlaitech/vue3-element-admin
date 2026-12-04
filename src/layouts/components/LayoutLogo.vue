@@ -1,8 +1,8 @@
 <template>
   <div class="layout-logo">
     <transition enter-active-class="logo-fade-enter-active">
-      <router-link :key="+collapse" class="wh-full flex-center" to="/">
-        <img :src="logo" class="w20px h20px" />
+      <router-link :key="+collapse" class="layout-logo__link" to="/">
+        <img :src="logo" class="layout-logo__img" />
         <span v-if="!collapse" class="layout-logo__title">
           {{ appConfig.title }}
         </span>
@@ -11,7 +11,7 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { appConfig } from "@/settings";
 import logo from "@/assets/images/logo.png";
 
@@ -28,6 +28,19 @@ defineProps({
   width: 100%;
   height: $navbar-height;
   background-color: $sidebar-logo-background;
+
+  &__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__img {
+    width: 20px;
+    height: 20px;
+  }
 
   &__title {
     flex-shrink: 0;

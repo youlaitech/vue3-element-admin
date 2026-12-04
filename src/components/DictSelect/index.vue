@@ -2,10 +2,10 @@
   <el-select
     v-if="type === 'select'"
     v-model="selectedSingle"
+    class="dict-select"
     :placeholder="placeholder"
     :disabled="disabled"
     clearable
-    :style="style"
   >
     <el-option
       v-for="option in options"
@@ -18,8 +18,8 @@
   <el-radio-group
     v-else-if="type === 'radio'"
     v-model="selectedSingle"
+    class="dict-select"
     :disabled="disabled"
-    :style="style"
   >
     <el-radio v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -29,8 +29,8 @@
   <el-checkbox-group
     v-else-if="type === 'checkbox'"
     v-model="selectedMulti"
+    class="dict-select"
     :disabled="disabled"
-    :style="style"
   >
     <el-checkbox v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
@@ -45,40 +45,22 @@ defineOptions({
   name: "DictSelect",
 });
 
-/**
- * 字典下拉选择：按字典类型加载选项
- */
-const props = defineProps({
+interface Props {
   /** 字典编码 */
-  code: {
-    type: String,
-    required: true,
-  },
+  code: string;
   /** 展示形态（下拉/单选/多选） */
-  type: {
-    type: String,
-    default: "select",
-    validator: (value: string) => ["select", "radio", "checkbox"].includes(value),
-  },
+  type?: "select" | "radio" | "checkbox";
   /** 提示文字 */
-  placeholder: {
-    type: String,
-    default: "请选择",
-  },
+  placeholder?: string;
   /** 是否禁用（form-create 只读回显依赖此属性） */
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  /** 行内样式（默认宽度 300px） */
-  style: {
-    type: Object,
-    default: () => {
-      return {
-        width: "300px",
-      };
-    },
-  },
+  disabled?: boolean;
+}
+
+// 字典下拉选择：按字典类型加载选项
+const props = withDefaults(defineProps<Props>(), {
+  type: "select",
+  placeholder: "请选择",
+  disabled: false,
 });
 
 const modelValue = defineModel<string | number | Array<string | number>>();
@@ -111,7 +93,7 @@ const selectedMulti = computed<Array<string | number>>({
 });
 
 // 空编码跳过：设计器画布上未配置字典编码时不发无效请求；
-// watch 而非 onMounted：设计器右侧面板修改编码后画布即时刷新选项）
+// watch 而非 onMounted：设计器右侧面板修改编码后画布即时刷新选项
 watch(
   () => props.code,
   async (code) => {
@@ -123,3 +105,9 @@ watch(
   { immediate: true },
 );
 </script>
+
+<style lang="scss" scoped>
+.dict-select {
+  width: 300px;
+}
+</style>

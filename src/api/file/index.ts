@@ -6,7 +6,7 @@ const FileAPI = {
    * 上传文件 （传入 FormData，上传进度回调）
    */
   upload(formData: FormData, onProgress?: (percent: number) => void, signal?: AbortSignal) {
-    return request<unknown, FileInfo>({
+    return request<FileInfo>({
       url: "/api/v1/files",
       method: "post",
       data: formData,
@@ -27,7 +27,7 @@ const FileAPI = {
   uploadFile(file: File) {
     const formData = new FormData();
     formData.append("file", file);
-    return request<unknown, FileInfo>({
+    return request<FileInfo>({
       url: "/api/v1/files",
       method: "post",
       data: formData,

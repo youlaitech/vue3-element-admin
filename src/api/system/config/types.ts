@@ -29,7 +29,7 @@ export interface ConfigForm {
  */
 export interface ConfigItem {
   /** 配置 ID */
-  id?: string;
+  id: string;
   /** 配置名称 */
   configName?: string;
   /** 配置键 */

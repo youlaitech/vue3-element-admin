@@ -1,9 +1,7 @@
 <template>
-  <div
-    class="rounded bg-[var(--el-bg-color)] border border-[var(--el-border-color)] p-5 h-full md:flex flex-1 flex-col md:overflow-auto"
-  >
-    <div class="flex flex-col md:flex-row justify-between gap-y-2.5 mb-2.5">
-      <div class="toolbar-left flex gap-y-2.5 gap-x-2 md:gap-x-3 flex-wrap">
+  <div class="crud-table">
+    <div class="crud-table__toolbar">
+      <div class="toolbar-left crud-table__toolbar-group">
         <template v-for="btn in leftToolbarButtons" :key="btn.key">
           <slot
             v-if="isActionVisible(btn)"
@@ -21,7 +19,7 @@
           </slot>
         </template>
       </div>
-      <div class="toolbar-right flex gap-y-2.5 gap-x-2 md:gap-x-3 flex-wrap">
+      <div class="toolbar-right crud-table__toolbar-group">
         <template v-for="btn in rightToolbarButtons" :key="btn.key">
           <el-popover
             v-if="btn.key === 'columns' && isActionVisible(btn)"
@@ -68,7 +66,7 @@
 
     <el-alert
       v-if="loadError || actionError"
-      class="mb-4"
+      class="crud-table__alert"
       type="error"
       :title="loadError || actionError"
       :closable="false"
@@ -79,7 +77,7 @@
       v-bind="tableConfig.table"
       :data="pageData"
       :row-key="rowKey"
-      class="flex-1"
+      class="crud-table__table"
       @selection-change="handleSelectionChange"
       @filter-change="handleFilterChange"
       @sort-change="handleSortChange"
@@ -175,7 +173,10 @@
                   "
                 >
                   <el-icon>
-                    <component :is="scope.row[col.prop].replace('el-icon-', '')" />
+                    <component
+                      :is="resolveEpIcon(scope.row[col.prop].replace('el-icon-', ''))"
+                      v-if="resolveEpIcon(scope.row[col.prop].replace('el-icon-', ''))"
+                    />
                   </el-icon>
                 </template>
                 <template v-else>
@@ -195,8 +196,8 @@
             </template>
             <template v-else-if="col.cellType === 'actions'">
               <template
-                v-for="group in [getRowActionGroups(col, scope.row)]"
-                :key="col.columnKey ?? col.prop ?? 'actions'"
+                v-for="(group, groupIndex) in [getRowActionGroups(col, scope.row)]"
+                :key="groupIndex"
               >
                 <div v-if="group.inline.length" class="row-actions">
                   <el-button
@@ -246,8 +247,13 @@
       </template>
     </el-table>
 
-    <div v-if="showPagination" class="mt-4">
-      <el-scrollbar :class="['h-8!', { 'flex-x-end': tableConfig?.pagePosition === 'right' }]">
+    <div v-if="showPagination" class="crud-table__pagination">
+      <el-scrollbar
+        :class="[
+          'crud-table__pagination-bar',
+          { 'crud-table__pagination-bar--right': tableConfig?.pagePosition === 'right' },
+        ]"
+      >
         <el-pagination
           v-bind="pagination"
           @size-change="handleSizeChange"
@@ -264,14 +270,14 @@
       :align-center="true"
       title="导出数据"
       width="600px"
-      style="padding-right: 0"
+      class="crud-table-dialog"
       @close="closeExportDialog"
     >
       <el-alert v-if="exportError" :title="exportError" type="error" :closable="false" />
       <el-scrollbar max-height="60vh">
         <el-form
           ref="exportFormRef"
-          style="padding-right: var(--el-dialog-padding-primary)"
+          class="crud-table-dialog__form"
           :model="exportForm"
           :rules="exportRules"
         >
@@ -310,7 +316,7 @@
         </el-form>
       </el-scrollbar>
       <template #footer>
-        <div style="padding-right: var(--el-dialog-padding-primary)">
+        <div class="crud-table-dialog__footer">
           <el-button type="primary" :loading="exporting" @click="handleExport">确定</el-button>
           <el-button :disabled="exporting" @click="closeExportDialog">取消</el-button>
         </div>
@@ -324,14 +330,14 @@
       :align-center="true"
       title="导入数据"
       width="600px"
-      style="padding-right: 0"
+      class="crud-table-dialog"
       @close="handleCloseImportModal"
     >
       <el-alert v-if="importError" :title="importError" type="error" :closable="false" />
       <el-scrollbar max-height="60vh">
         <el-form
           ref="importFormRef"
-          style="padding-right: var(--el-dialog-padding-primary)"
+          class="crud-table-dialog__form"
           :model="importFormData"
           :rules="importFormRules"
         >
@@ -339,7 +345,7 @@
             <el-upload
               ref="uploadRef"
               v-model:file-list="importFormData.files"
-              class="w-full"
+              class="crud-table__upload"
               :accept="isFileImport ? '.xlsx,.xls' : '.xlsx'"
               :disabled="importing"
               :drag="true"
@@ -347,7 +353,7 @@
               :auto-upload="false"
               :on-exceed="handleFileExceed"
             >
-              <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+              <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
               <div class="el-upload__text">
                 <span>将文件拖到此处，或点击上传</span>
                 <em>点击上传</em>
@@ -371,7 +377,7 @@
         </el-form>
       </el-scrollbar>
       <template #footer>
-        <div style="padding-right: var(--el-dialog-padding-primary)">
+        <div class="crud-table-dialog__footer">
           <el-button
             type="primary"
             :disabled="importFormData.files.length === 0"
@@ -388,8 +394,10 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowDown, UploadFilled } from "@element-plus/icons-vue";
+
 import { hasPerm } from "@/utils/permission";
-import { ArrowDown } from "@element-plus/icons-vue";
+import { resolveEpIcon } from "@/utils/ep-icons";
 import { useDateFormat } from "@vueuse/core";
 import {
   genFileId,
@@ -843,7 +851,7 @@ async function handleExport(): Promise<void> {
 function closeExportDialog() {
   exportDialogVisible.value = false;
   exportFormRef.value?.resetFields();
-  nextTick(() => {
+  void nextTick(() => {
     exportFormRef.value?.clearValidate();
   });
 }
@@ -920,7 +928,7 @@ function handleFileExceed(files: File[]) {
  */
 async function handleDownloadTemplate(): Promise<void> {
   const template = props.tableConfig.importTemplate;
-  if (typeof template === "string") window.open(template);
+  if (typeof template === "string") window.open(template, "_blank", "noopener,noreferrer");
   else if (typeof template === "function") downloadFile(await template());
   else ElMessage.error("未配置导入模板");
 }
@@ -964,7 +972,7 @@ async function handleImportSubmit(): Promise<void> {
 function handleCloseImportModal() {
   importModalVisible.value = false;
   importFormRef.value?.resetFields();
-  nextTick(() => {
+  void nextTick(() => {
     importFormRef.value?.clearValidate();
   });
 }
@@ -1250,6 +1258,82 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
+.crud-table-dialog {
+  padding-right: 0;
+}
+
+.crud-table-dialog__form {
+  padding-right: var(--el-dialog-padding-primary);
+}
+
+.crud-table-dialog__footer {
+  padding-right: var(--el-dialog-padding-primary);
+}
+
+.crud-table {
+  flex: 1 1 0%;
+  height: 100%;
+  padding: 1.25rem;
+  background-color: var(--el-bg-color);
+  border-color: var(--el-border-color);
+  border-width: 1px;
+  border-radius: 0.25rem;
+
+  @media (min-width: 768px) {
+    display: flex;
+    overflow: auto;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.625rem;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+    }
+  }
+
+  &__toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.625rem;
+    column-gap: 0.5rem;
+
+    @media (min-width: 768px) {
+      column-gap: 0.75rem;
+    }
+  }
+
+  &__alert {
+    margin-bottom: 1rem;
+  }
+
+  &__table {
+    flex: 1 1 0%;
+  }
+
+  &__pagination {
+    margin-top: 1rem;
+  }
+
+  &__pagination-bar {
+    display: flex;
+    align-items: center;
+    height: 2rem !important;
+
+    &--right {
+      justify-content: flex-end;
+    }
+  }
+
+  &__upload {
+    width: 100%;
+  }
+}
+
 .toolbar-left,
 .toolbar-right {
   .el-button {

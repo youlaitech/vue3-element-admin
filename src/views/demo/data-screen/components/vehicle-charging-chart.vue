@@ -6,7 +6,7 @@
     </template>
   </BaseChart>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { EChartsOption } from "echarts";
 import { useTemplateRef } from "vue";
 import { useKeepTicking } from "../composables/useKeepTicking";

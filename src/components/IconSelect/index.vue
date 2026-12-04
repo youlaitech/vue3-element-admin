@@ -8,7 +8,10 @@
               <template #prepend>
                 <!-- 根据图标类型展示 -->
                 <el-icon v-if="isElementIcon">
-                  <component :is="selectedIcon.replace('el-icon-', '')" />
+                  <component
+                    :is="resolveEpIcon(selectedIcon.replace('el-icon-', ''))"
+                    v-if="resolveEpIcon(selectedIcon.replace('el-icon-', ''))"
+                  />
                 </el-icon>
                 <template v-else>
                   <div :class="`i-svg:${selectedIcon}`" />
@@ -68,7 +71,7 @@
                   @click="selectIcon(icon)"
                 >
                   <el-icon>
-                    <component :is="icon" />
+                    <component :is="resolveEpIcon(icon)" v-if="resolveEpIcon(icon)" />
                   </el-icon>
                 </li>
               </ul>
@@ -81,11 +84,13 @@
 </template>
 
 <script setup lang="ts">
-import { elementIconNames, svgIconNames } from "@/utils/icon";
+import { ArrowDown, CircleClose } from "@element-plus/icons-vue";
 
-/**
- * 图标选择器：内置图标库检索与选择
- */
+import { svgIconNames } from "@/utils/icon";
+import { getEpIconNames, resolveEpIcon } from "@/utils/ep-icons";
+import type { TabsPaneContext } from "element-plus";
+
+// 图标选择器：内置图标库检索与选择
 const props = defineProps({
   width: {
     type: String,
@@ -99,7 +104,8 @@ const popoverVisible = ref(false);
 const activeTab = ref("svg");
 
 const svgIcons = ref<string[]>(svgIconNames);
-const elementIcons = ref<string[]>(elementIconNames);
+// Element 图标清单异步加载，避免 293 个图标组件进入初始包
+const elementIcons = ref<string[]>([]);
 const selectedIcon = defineModel("modelValue", {
   type: String,
   default: "",
@@ -107,7 +113,11 @@ const selectedIcon = defineModel("modelValue", {
 
 const filterText = ref("");
 const filteredSvgIcons = ref<string[]>(svgIcons.value);
-const filteredElementIcons = ref<string[]>(elementIcons.value);
+const filteredElementIcons = ref<string[]>([]);
+void getEpIconNames().then((names) => {
+  elementIcons.value = names;
+  filteredElementIcons.value = names;
+});
 const isElementIcon = computed(() => {
   return selectedIcon.value && selectedIcon.value.startsWith("el-icon");
 });
@@ -115,8 +125,8 @@ const isElementIcon = computed(() => {
 /**
  * 切换图标分类页签
  */
-function handleTabClick(tabPane: any) {
-  activeTab.value = tabPane.props.name;
+function handleTabClick(tabPane: TabsPaneContext) {
+  activeTab.value = String(tabPane.props.name);
   filterIcons();
 }
 
@@ -175,7 +185,7 @@ onMounted(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
 .reference :deep(.el-input__wrapper),
 .reference :deep(.el-input__inner) {
   cursor: pointer;

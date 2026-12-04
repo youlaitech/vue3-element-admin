@@ -104,7 +104,6 @@ const userList = ref([
   }
 }
 
-/* 过渡动画 */
 .fade-move,
 .fade-enter-active,
 .fade-leave-active {

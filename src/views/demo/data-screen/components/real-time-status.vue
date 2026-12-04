@@ -1,7 +1,7 @@
 <template>
-  <BaseChart ref="chart" h-300px @onload="highlightItem">
+  <BaseChart ref="chart" class="real-time-status__chart" @onload="highlightItem">
     <template #before>
-      <div pt-10px pb-8px>
+      <div class="real-time-status__head">
         <div class="digital-display">
           <div class="digit-item">
             <span class="digit-value">12,580</span>
@@ -20,7 +20,7 @@
     </template>
   </BaseChart>
 </template>
-<script lang="ts" setup>
+<script setup lang="ts">
 import { useTemplateRef } from "vue";
 import { useKeepTicking } from "../composables/useKeepTicking";
 import type { EChartsOption } from "echarts";
@@ -85,8 +85,16 @@ const options: EChartsOption = {
   ],
 };
 </script>
-<style scoped lang="scss">
-/* 数字翻牌器 */
+<style lang="scss" scoped>
+.real-time-status__chart {
+  height: 300px;
+}
+
+.real-time-status__head {
+  padding-top: 10px;
+  padding-bottom: 8px;
+}
+
 .digital-display {
   display: flex;
   justify-content: space-around;

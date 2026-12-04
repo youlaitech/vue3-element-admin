@@ -29,9 +29,6 @@ interface Props {
   hidden?: boolean;
 }
 
-/**
- * 分页组件：数据总条数、每页条数与布局
- */
 const props = withDefaults(defineProps<Props>(), {
   total: 0,
   pageSizes: () => [10, 20, 50, 100],
@@ -40,22 +37,11 @@ const props = withDefaults(defineProps<Props>(), {
   hidden: false,
 });
 
-/**
- * 页码或每页条数变化时回传
- */
 const emit = defineEmits<{
-  /** 页码或每页条数变化时触发，回调当前页码与每页条数 */
-  pagination: [query: { page: number; limit: number }];
+  pagination: [];
 }>();
 
-/**
- * 当前页码，双向绑定到父组件的 page
- */
 const currentPage = defineModel<number>("page", { default: 1 });
-
-/**
- * 每页条数，双向绑定到父组件的 limit
- */
 const pageSize = defineModel<number>("limit", { default: 10 });
 
 // 数据总量变化后，若当前页超出最后一页，则回退到最后一页
@@ -65,7 +51,7 @@ watch(
     const lastPage = Math.ceil(newVal / pageSize.value);
     if (newVal > 0 && currentPage.value > lastPage) {
       currentPage.value = lastPage;
-      emit("pagination", { page: currentPage.value, limit: pageSize.value });
+      emit("pagination");
     }
   },
 );
@@ -73,25 +59,28 @@ watch(
 /**
  * 切换每页条数时回到第一页，并触发分页请求
  */
-function handleSizeChange(val: number) {
+function handleSizeChange() {
   currentPage.value = 1;
-  emit("pagination", { page: currentPage.value, limit: val });
+  emit("pagination");
 }
 
 /**
  * 切换页码时触发分页请求
  */
-function handleCurrentChange(val: number) {
-  emit("pagination", { page: val, limit: pageSize.value });
+function handleCurrentChange() {
+  emit("pagination");
 }
 </script>
 
 <style lang="scss" scoped>
 .pagination-container {
   display: flex;
-  justify-content: flex-end;
   padding-top: 14px;
-  overflow: visible;
+
+  // 右对齐用自动外边距：内容宽于容器时溢出到右侧，外层 el-scrollbar 才能横向滚动
+  .el-pagination {
+    margin-left: auto;
+  }
 }
 
 .pagination-container.is-hidden {

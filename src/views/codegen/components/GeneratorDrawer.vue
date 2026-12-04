@@ -8,7 +8,7 @@
     @close="handleClose"
   >
     <!-- 步骤导航 -->
-    <el-steps class="drawer-steps" :active="currentStep" align-center finish-status="success">
+    <el-steps class="pt-5" :active="currentStep" align-center finish-status="success">
       <el-step v-for="step in STEPS" :key="step.step">
         <template #icon>
           <el-icon :size="20"><component :is="step.icon" /></el-icon>
@@ -36,7 +36,7 @@
           个字段、
           <b>{{ aiDiff.changeCount }}</b>
           处改动
-          <span v-if="aiDiff.businessName" class="ai-bar-extra">
+          <span v-if="aiDiff.businessName" class="ml-2">
             业务名 {{ aiDiff.businessName.from }} → {{ aiDiff.businessName.to }}
           </span>
         </div>
@@ -61,7 +61,7 @@
     </div>
 
     <!-- 步骤内容 -->
-    <div class="drawer-content mt-5">
+    <div class="drawer-content">
       <BasicConfigStep
         v-show="currentStep === STEP.BASIC_CONFIG"
         ref="basicConfigRef"
@@ -100,13 +100,13 @@
     <!-- 底部操作栏 -->
     <template #footer>
       <div class="drawer-footer">
-        <div class="flex gap-3">
+        <div class="drawer-footer__group">
           <el-button v-if="currentStep > STEP.BASIC_CONFIG" @click="handlePrev">
             <el-icon><Back /></el-icon>
             {{ STEPS[currentStep].prevText }}
           </el-button>
         </div>
-        <div class="flex gap-3">
+        <div class="drawer-footer__group">
           <el-button @click="handleClose">取消</el-button>
           <el-button type="primary" :loading="loading" @click="handleNext">
             {{ STEPS[currentStep].nextText }}
@@ -146,7 +146,7 @@
     />
 
     <!-- AI 改动明细 -->
-    <el-dialog v-model="aiDiffVisible" title="AI 改动明细" width="720px" append-to-body>
+    <el-dialog v-model="aiDiffVisible" title="AI 改动明细" width="760px" append-to-body>
       <div class="ai-diff-summary">
         <span>共 {{ aiDiff?.fieldCount ?? 0 }} 个字段、{{ aiDiff?.changeCount ?? 0 }} 处改动</span>
         <span v-if="aiDiff?.businessName">
@@ -192,6 +192,7 @@
 </template>
 
 <script setup lang="ts">
+import { Back, Download, FolderOpened, Right } from "@element-plus/icons-vue";
 import GeneratorAPI from "@/api/codegen";
 import { appConfig } from "@/settings";
 import { useGenConfig } from "../composables/useGenConfig";
@@ -232,13 +233,10 @@ const STEPS = [
 
 const visible = defineModel<boolean>("visible", { required: true });
 
-/**
- * 代码生成抽屉：承载三步向导
- */
+// 代码生成抽屉：承载三步向导
 defineProps<{ title: string }>();
-/**
- * 生成成功或重置配置时上抛
- */
+
+// 生成成功或重置配置时上抛
 defineEmits<{ success: [] }>();
 
 const currentStep = ref<number>(STEP.BASIC_CONFIG);
@@ -326,10 +324,10 @@ const writeDialogVisible = computed({
 
 watch(currentStep, (val) => {
   if (val === STEP.FIELD_CONFIG) {
-    nextTick(() => fieldConfigRef.value?.initSort());
+    void nextTick(() => fieldConfigRef.value?.initSort());
   }
   if (val === STEP.PREVIEW) {
-    nextTick(() => previewRef.value?.refreshEditor());
+    void nextTick(() => previewRef.value?.refreshEditor());
   }
 });
 
@@ -408,7 +406,7 @@ async function handleAiFill() {
  */
 function gotoFieldChanges() {
   currentStep.value = STEP.FIELD_CONFIG;
-  nextTick(() => fieldConfigRef.value?.showOnlyAiChanged());
+  void nextTick(() => fieldConfigRef.value?.showOnlyAiChanged());
 }
 
 /**
@@ -436,7 +434,7 @@ function locateFromDiff() {
   if (!columnName) return;
   aiDiffVisible.value = false;
   gotoFieldChanges();
-  nextTick(() => fieldConfigRef.value?.locateField(columnName));
+  void nextTick(() => fieldConfigRef.value?.locateField(columnName));
 }
 
 /**
@@ -512,7 +510,12 @@ function handleClose() {
 defineExpose({ open });
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+.drawer-footer__group {
+  display: flex;
+  gap: 12px;
+}
+
 .gen-drawer {
   // body 默认 20px 上内边距落在滚动容器内，吸顶的 AI 条上方会露出滚动内容，把它挪到步骤条上
   :deep(.el-drawer__body) {
@@ -520,12 +523,9 @@ defineExpose({ open });
   }
 }
 
-.drawer-steps {
-  padding-top: 20px;
-}
-
 .drawer-content {
   min-height: 400px;
+  margin-top: 20px;
 }
 .drawer-footer {
   display: flex;
@@ -588,10 +588,6 @@ defineExpose({ open });
       font-weight: 600;
       color: var(--el-color-primary);
     }
-  }
-
-  .ai-bar-extra {
-    margin-left: 8px;
   }
 
   .ai-bar-actions {

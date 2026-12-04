@@ -53,7 +53,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     name: "FormShare",
     component: async () => {
       await ensureFormCreate();
-      return import("@/views/dynamic-form/share.vue");
+      return import("@/views/extensions/dynamic-form/share.vue");
     },
     meta: { hidden: true, title: "表单填写" },
   },

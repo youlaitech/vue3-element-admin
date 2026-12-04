@@ -2,14 +2,27 @@
   <component
     :is="formConfig.component === 'drawer' ? ElDrawer : ElDialog"
     v-model="modalVisible"
+    class="crud-form"
     v-bind="containerAttrs"
     :before-close="beforeClose"
     @close="handleClose"
   >
-    <el-alert v-if="optionError" class="mb-4" type="error" :title="optionError" :closable="false">
+    <el-alert
+      v-if="optionError"
+      class="crud-form__alert"
+      type="error"
+      :title="optionError"
+      :closable="false"
+    >
       <el-button link :loading="isInitializing" @click="initializeFields">重新加载选项</el-button>
     </el-alert>
-    <el-alert v-if="formError" class="mb-4" type="error" :title="formError" :closable="false">
+    <el-alert
+      v-if="formError"
+      class="crud-form__alert"
+      type="error"
+      :title="formError"
+      :closable="false"
+    >
       <el-button v-if="hasLoadError && lastLoader" link @click="retryLoad">重新加载</el-button>
     </el-alert>
     <el-form
@@ -35,9 +48,9 @@
                   >
                     <span>{{ getFieldLabel(item) }}</span>
                     <el-tooltip v-if="item.tips" v-bind="getTooltipProps(item.tips)">
-                      <QuestionFilled class="w-4 h-4 mx-1" />
+                      <QuestionFilled class="crud-form__tip-icon" />
                     </el-tooltip>
-                    <span v-if="formConfig.colon" class="ml-0.5">:</span>
+                    <span v-if="formConfig.colon" class="crud-form__colon">:</span>
                   </slot>
                 </template>
                 <slot
@@ -109,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { QuestionFilled } from "@element-plus/icons-vue";
 import { computed, nextTick, onScopeDispose, reactive, ref, shallowRef } from "vue";
 import type { Component, VNode } from "vue";
 import { ElDialog, ElDrawer, type FormInstance, type FormRules } from "element-plus";
@@ -471,3 +485,21 @@ defineExpose({
   setFieldValue,
 });
 </script>
+
+<style lang="scss" scoped>
+.crud-form {
+  &__alert {
+    margin-bottom: 1rem;
+  }
+
+  &__tip-icon {
+    width: 1rem;
+    height: 1rem;
+    margin: 0 0.25rem;
+  }
+
+  &__colon {
+    margin-left: 0.125rem;
+  }
+}
+</style>

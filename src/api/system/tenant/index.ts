@@ -17,7 +17,7 @@ const TenantAPI = {
    * 获取当前用户可访问的租户列表
    */
   getTenantList() {
-    return request<unknown, TenantInfo[]>({
+    return request<TenantInfo[]>({
       url: `${TENANT_BASE_URL}/options`,
       method: "get",
     });
@@ -27,7 +27,7 @@ const TenantAPI = {
    * 获取当前租户信息
    */
   getCurrentTenant() {
-    return request<unknown, TenantInfo>({
+    return request<TenantInfo>({
       url: `${TENANT_BASE_URL}/current`,
       method: "get",
       silentErrorStatuses: [404, 405, 501],
@@ -40,7 +40,7 @@ const TenantAPI = {
    * @param tenantId 租户 ID
    */
   getTenant(tenantId: number) {
-    return request<unknown, TenantInfo>({
+    return request<TenantInfo>({
       url: `${TENANT_BASE_URL}/${tenantId}`,
       method: "get",
     });
@@ -50,7 +50,7 @@ const TenantAPI = {
    * 获取租户分页数据（平台租户管理）
    */
   getPage(queryParams?: TenantQuery) {
-    return request<unknown, PageResult<TenantItem>>({
+    return request<PageResult<TenantItem>>({
       url: TENANT_BASE_URL,
       method: "get",
       params: queryParams,
@@ -61,7 +61,7 @@ const TenantAPI = {
    * 获取租户表单数据
    */
   getFormData(tenantId: string) {
-    return request<unknown, TenantForm>({
+    return request<TenantForm>({
       url: `${TENANT_BASE_URL}/${tenantId}/form`,
       method: "get",
     });
@@ -71,7 +71,7 @@ const TenantAPI = {
    * 新增租户并初始化默认数据
    */
   create(data: TenantCreateForm) {
-    return request<unknown, TenantCreateResult>({
+    return request<TenantCreateResult>({
       url: TENANT_BASE_URL,
       method: "post",
       data,
@@ -114,7 +114,7 @@ const TenantAPI = {
    * 获取租户菜单 ID 集合
    */
   getTenantMenuIds(tenantId: number) {
-    return request<unknown, number[]>({
+    return request<number[]>({
       url: `${TENANT_BASE_URL}/${tenantId}/menuIds`,
       method: "get",
     });

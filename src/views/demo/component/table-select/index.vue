@@ -2,7 +2,7 @@
 <template>
   <div class="page-container">
     <el-button
-      class="mb-10"
+      class="demo-source"
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/table-select/index.vue"
       target="_blank"
@@ -10,7 +10,7 @@
       type="info"
       size="small"
     >
-      <el-icon class="mr-1"><Link /></el-icon>
+      <el-icon class="demo-source__icon"><Link /></el-icon>
       示例源码
     </el-button>
     <table-select :text="text" :select-config="selectConfig" @confirm-click="handleConfirm">
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "TableSelect",
 });
@@ -64,3 +65,13 @@ const text = computed(() => {
     : "";
 });
 </script>
+
+<style lang="scss" scoped>
+.demo-source {
+  margin-bottom: 40px;
+}
+
+.demo-source__icon {
+  margin-right: 4px;
+}
+</style>
