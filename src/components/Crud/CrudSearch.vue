@@ -68,8 +68,8 @@
           class="crud-search__actions"
           :class="{ 'crud-search__actions--right': searchConfig.grid === 'right' }"
         >
-          <el-button icon="search" type="primary" @click="handleQuery">搜索</el-button>
-          <el-button icon="refresh" @click="handleReset">重置</el-button>
+          <el-button :icon="Search" type="primary" @click="handleQuery">搜索</el-button>
+          <el-button :icon="Refresh" @click="handleReset">重置</el-button>
           <el-link
             v-if="isExpandable && fields.length > showNumber"
             class="crud-search__expand"
@@ -89,7 +89,7 @@
 <script setup lang="ts">
 import { computed, markRaw, nextTick, reactive, ref } from "vue";
 import type { Component } from "vue";
-import { ArrowDown, ArrowUp, QuestionFilled } from "@element-plus/icons-vue";
+import { ArrowDown, ArrowUp, QuestionFilled, Refresh, Search } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import { cloneDeep } from "lodash-es";
 import InputTag from "@/components/InputTag/index.vue";

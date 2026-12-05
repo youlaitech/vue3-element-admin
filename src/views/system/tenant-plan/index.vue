@@ -78,7 +78,7 @@
                 type="primary"
                 size="small"
                 link
-                icon="menu"
+                :icon="Menu"
                 @click="handleAssignMenuClick(scope.row)"
               >
                 菜单配置
@@ -219,7 +219,7 @@
 </template>
 
 <script setup lang="ts">
-import { FullScreen, QuestionFilled, Refresh, Search, Switch } from "@element-plus/icons-vue";
+import { FullScreen, Menu, QuestionFilled, Refresh, Search, Switch } from "@element-plus/icons-vue";
 import type { FormInstance, FormRules, TreeInstance, TreeNodeData } from "element-plus";
 
 import MenuAPI from "@/api/system/menu";

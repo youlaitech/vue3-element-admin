@@ -101,7 +101,7 @@
                   type="primary"
                   size="small"
                   link
-                  icon="menu"
+                  :icon="Menu"
                   title="更换租户套餐（将影响可用功能）"
                   @click="openTenantPlanDialog(scope.row)"
                 >
@@ -118,7 +118,7 @@
                   type="primary"
                   size="small"
                   link
-                  icon="setting"
+                  :icon="Setting"
                   :disabled="!scope.row.planId"
                   title="在当前套餐范围内配置租户可用功能"
                   @click="openTenantCustomizeDialog(scope.row)"
@@ -353,7 +353,7 @@
 </template>
 
 <script setup lang="ts">
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { FullScreen, Menu, Refresh, Setting } from "@element-plus/icons-vue";
 import { ElTree, type FormInstance, type FormRules, type TreeNodeData } from "element-plus";
 
 import TenantAPI from "@/api/system/tenant";

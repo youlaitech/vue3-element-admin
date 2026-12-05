@@ -19,7 +19,7 @@
           >
             <div class="app-card__icon">
               <el-icon :size="22">
-                <component :is="app.icon" />
+                <component :is="resolveEpIcon(app.icon)" v-if="resolveEpIcon(app.icon)" />
               </el-icon>
             </div>
             <div class="app-card__body">
@@ -41,6 +41,7 @@ import { ArrowRight } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
 import { OIDC_AUTHORIZATION_URL } from "@/api/auth";
 import { appConfig } from "@/settings";
+import { resolveEpIcon } from "@/utils/ep-icons";
 
 defineOptions({ name: "AppCenter" });
 

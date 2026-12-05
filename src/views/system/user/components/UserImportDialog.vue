@@ -35,7 +35,7 @@
                   格式为 *.xlsx / *.xls，文件不超过1M
                   <el-link
                     type="primary"
-                    icon="download"
+                    :icon="Download"
                     underline="never"
                     @click="downloadTemplate"
                   >
@@ -85,7 +85,7 @@
 
 <script setup lang="ts">
 import type { UploadUserFile } from "element-plus";
-import { UploadFilled } from "@element-plus/icons-vue";
+import { Download, UploadFilled } from "@element-plus/icons-vue";
 import UserAPI from "@/api/system/user";
 import { ApiCodeEnum } from "@/enums/api";
 import { downloadFile } from "@/utils/download";

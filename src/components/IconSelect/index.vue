@@ -104,7 +104,7 @@ const popoverVisible = ref(false);
 const activeTab = ref("svg");
 
 const svgIcons = ref<string[]>(svgIconNames);
-// Element 图标清单异步加载，避免 293 个图标组件进入初始包
+// Element 图标清单随图标模块异步加载
 const elementIcons = ref<string[]>([]);
 const selectedIcon = defineModel("modelValue", {
   type: String,
@@ -114,13 +114,18 @@ const selectedIcon = defineModel("modelValue", {
 const filterText = ref("");
 const filteredSvgIcons = ref<string[]>(svgIcons.value);
 const filteredElementIcons = ref<string[]>([]);
-void getEpIconNames().then((names) => {
-  elementIcons.value = names;
-  filteredElementIcons.value = names;
-});
-const isElementIcon = computed(() => {
-  return selectedIcon.value && selectedIcon.value.startsWith("el-icon");
-});
+void getEpIconNames()
+  .then((names) => {
+    elementIcons.value = names;
+    // 清单异步返回，mount 时为空，就绪后按已选图标定位分类
+    if (selectedIcon.value && names.includes(selectedIcon.value.replace("el-icon-", ""))) {
+      activeTab.value = "element";
+    }
+    // 加载期间可能已输入过滤词，就绪后按当前页签重建列表
+    filterIcons();
+  })
+  .catch(() => {});
+const isElementIcon = computed(() => (selectedIcon.value || "").startsWith("el-icon"));
 
 /**
  * 切换图标分类页签
@@ -173,16 +178,6 @@ onClickOutside(iconSelectRef, () => (popoverVisible.value = false), {
 function clearSelectedIcon() {
   selectedIcon.value = "";
 }
-
-onMounted(() => {
-  if (selectedIcon.value) {
-    if (elementIcons.value.includes(selectedIcon.value.replace("el-icon-", ""))) {
-      activeTab.value = "element";
-    } else {
-      activeTab.value = "svg";
-    }
-  }
-});
 </script>
 
 <style lang="scss" scoped>
