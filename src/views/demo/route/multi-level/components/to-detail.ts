@@ -17,7 +17,8 @@ export default defineComponent({
     const navigateToDetail = async (id: number) => {
       await router.push({
         path: "/detail/" + id,
-        query: { message: `msg${id}` },
+        // 携带来源菜单路径：详情页停留期间侧边栏高亮当前列表菜单（多列表共用同一详情页时各自高亮）
+        query: { message: `msg${id}`, activeMenu: route.path },
       });
       // 更改标题
       tagsViewStore.updateTagName(route.fullPath, `详情页缓存(id=${id})`);
