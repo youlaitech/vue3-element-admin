@@ -19,7 +19,11 @@ export function useMixMenu() {
 
   // 解析当前侧边菜单激活路径
   const activeSideMenuPath = computed(() => {
-    const { meta, path } = route;
+    const { meta, query, path } = route;
+    // 跳转隐藏页时可通过 query.activeMenu 动态指定来源菜单，多个列表共用同一页时高亮各自来源
+    if (typeof query.activeMenu === "string" && query.activeMenu !== "") {
+      return query.activeMenu;
+    }
     return typeof meta?.activeMenu === "string" ? meta.activeMenu : path;
   });
 

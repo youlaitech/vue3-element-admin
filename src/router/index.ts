@@ -113,7 +113,13 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: "/route-example/edit/:id(\\d+)",
         name: "RouteExampleEdit",
         component: () => import("@/views/demo/route/navigate/edit.vue"),
-        meta: { title: "跳转编辑页", icon: "user", hidden: true },
+        // 无 query.activeMenu（直接打开/分享链接）时兜底高亮来源列表菜单
+        meta: {
+          title: "跳转编辑页",
+          icon: "user",
+          hidden: true,
+          activeMenu: "/route-example/navigate",
+        },
       },
     ],
   },

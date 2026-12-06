@@ -84,7 +84,13 @@ const menuThemeProps = computed(() => {
 });
 
 const activeMenuPath = computed((): string => {
-  const { meta, path } = currentRoute;
+  const { meta, query, path } = currentRoute;
+
+  // 详情/编辑等隐藏页跳转时可通过 query.activeMenu 动态指定来源菜单，
+  // 多个列表页共用同一个详情页时，各自跳转都能高亮自己的菜单
+  if (typeof query.activeMenu === "string" && query.activeMenu !== "") {
+    return query.activeMenu;
+  }
 
   if (meta?.activeMenu && typeof meta.activeMenu === "string") {
     return meta.activeMenu;

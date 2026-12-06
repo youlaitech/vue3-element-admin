@@ -37,7 +37,11 @@ export function useLayout() {
 
   // 当前侧边菜单激活路径
   const activeMenu = computed(() => {
-    const { meta, path } = route;
+    const { meta, query, path } = route;
+    // 跳转隐藏页时可通过 query.activeMenu 动态指定来源菜单，多个列表共用同一页时高亮各自来源
+    if (typeof query.activeMenu === "string" && query.activeMenu !== "") {
+      return query.activeMenu;
+    }
     return meta?.activeMenu || path;
   });
 
