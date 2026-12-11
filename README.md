@@ -182,7 +182,7 @@ npx skills add https://github.com/youlaitech/youlai-skills --skill vue3-element-
 | 常见问题 | [https://www.youlai.tech/docs/faq/](https://www.youlai.tech/docs/faq/) |
 | 代码规范 | [ESLint V9 + Prettier + Stylelint + EditorConfig 约束和统一前端代码规范](https://youlai.blog.csdn.net/article/details/145608723) |
 | 提交规范 | [Husky + Lint-staged + Commitlint + Commitizen + cz-git 配置 Git 提交规范](https://youlai.blog.csdn.net/article/details/145615236) |
-| 接口文档 | [https://www.apifox.cn](https://www.apifox.cn/apidoc/shared-195e783f-4d85-4235-a038-eec696de4ea5) |
+| 接口文档 | [https://api.youlai.tech](https://api.youlai.tech/doc.html) |
 
 > **类型声明快照**：`types/auto-imports.d.ts` 与 `types/components.d.ts` 关闭了自动生成（`dts: false`），采用手工维护快照入库，避免多人协作时插件重写文件产生提交噪音；新增/删除全局组件时请同步更新并一起提交。详见[目录结构 · 类型声明文件](https://www.youlai.tech/docs/element/guide/directory-structure.html)。
 
