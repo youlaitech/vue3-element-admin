@@ -1,7 +1,8 @@
+import type { AppItem } from "@/api/system/app";
 import { defineMock } from "./base";
 
 /** 应用数据源（内存态，支持增删改与状态切换） */
-const appList: Array<Record<string, any>> = [
+const appList: (Partial<AppItem> & { id: string })[] = [
   {
     id: "1",
     appName: "有来商城",

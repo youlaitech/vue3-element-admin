@@ -1,66 +1,61 @@
 <template>
   <div class="page-container">
-    <el-card ref="pageContentRef" class="page-content" shadow="never">
-      <div class="page-filter">
-        <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="关键字" prop="keywords">
-            <el-input
-              v-model="queryParams.keywords"
-              placeholder="部门名称"
-              clearable
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
+    <SearchForm
+      ref="searchFormRef"
+      :model="queryParams"
+      @search="handleQuery"
+      @reset="handleResetQuery"
+    >
+      <el-form-item prop="keywords">
+        <el-input
+          v-model="queryParams.keywords"
+          placeholder="搜索部门名称"
+          aria-label="搜索部门名称"
+          :prefix-icon="Search"
+          clearable
+        />
+      </el-form-item>
 
-          <el-form-item label="部门状态" prop="status">
-            <el-select v-model="queryParams.status" class="w-field-sm" placeholder="全部" clearable>
-              <el-option :value="CommonStatus.ENABLED" label="正常" />
-              <el-option :value="CommonStatus.DISABLED" label="禁用" />
-            </el-select>
-          </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="queryParams.status" class="w-field-sm" placeholder="全部" clearable>
+          <el-option :value="CommonStatus.ENABLED" label="正常" />
+          <el-option :value="CommonStatus.DISABLED" label="禁用" />
+        </el-select>
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="pageContentRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar :loading="loading" @refresh="handleQuery" @toggle-fullscreen="toggleFullscreen">
+        <el-button
+          v-if="hasSelection"
+          v-hasPerm="['sys:dept:delete']"
+          type="danger"
+          plain
+          @click="handleDelete()"
+        >
+          批量删除 ({{ selectedIds.length }})
+        </el-button>
+        <el-button
+          v-hasPerm="['sys:dept:create']"
+          :icon="Plus"
+          type="primary"
+          @click="openDialog()"
+        >
+          新增部门
+        </el-button>
 
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">搜索</el-button>
-            <el-button @click="handleResetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
-          <el-button v-hasPerm="['sys:dept:create']" type="primary" @click="openDialog()">
-            新增
-          </el-button>
-          <el-button
-            v-hasPerm="['sys:dept:delete']"
-            type="danger"
-            :disabled="!hasSelection"
-            @click="handleDelete()"
-          >
-            删除
-          </el-button>
-        </div>
-        <div class="page-toolbar__right">
+        <template #actions>
           <el-tooltip :content="expandAll ? '折叠全部' : '展开全部'" placement="top">
-            <el-button class="page-icon-btn" @click="toggleExpandAll">
+            <el-button
+              class="icon-btn"
+              :aria-label="expandAll ? '折叠全部' : '展开全部'"
+              @click="toggleExpandAll"
+            >
               <span v-if="expandAll" class="i-svg:checkbox-indeterminate" />
               <span v-else class="i-svg:add-box" />
             </el-button>
           </el-tooltip>
-          <el-divider class="page-toolbar__divider" direction="vertical" />
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="handleQuery">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+        </template>
+      </TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           ref="tableRef"
@@ -162,7 +157,7 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确定</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
           <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
@@ -171,7 +166,9 @@
 </template>
 
 <script setup lang="ts">
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import { Plus, Search } from "@element-plus/icons-vue";
+import SearchForm from "@/components/SearchForm/index.vue";
+import TableToolbar from "@/components/TableToolbar/index.vue";
 import type { FormInstance, FormRules, TableInstance } from "element-plus";
 
 import DeptAPI from "@/api/system/dept";
@@ -188,7 +185,7 @@ defineOptions({
 const pageContentRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(pageContentRef);
 
-const queryFormRef = ref<FormInstance>();
+const searchFormRef = ref<InstanceType<typeof SearchForm>>();
 const deptFormRef = ref<FormInstance>();
 const tableRef = ref<TableInstance>();
 // 是否展开全部部门层级，默认展开
@@ -275,7 +272,7 @@ function handleQuery(): void {
  * 重置搜索表单后重新查询
  */
 function handleResetQuery(): void {
-  queryFormRef.value?.resetFields();
+  searchFormRef.value?.resetFields();
   void fetchData();
 }
 
@@ -319,15 +316,19 @@ async function openDialog(parentId?: string, deptId?: string): Promise<void> {
   dialogState.visible = true;
 }
 
+const isSaving = ref(false);
+
 /**
  * 校验并提交部门表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await deptFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
+  if (isSaving.value) return;
 
-  loading.value = true;
+  isSaving.value = true;
   try {
+    const valid = await deptFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+
     const deptId = formData.id;
     if (deptId) {
       await DeptAPI.update(deptId, formData);
@@ -339,7 +340,7 @@ async function handleSubmit(): Promise<void> {
     closeDialog();
     void fetchData();
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
 

@@ -5,49 +5,50 @@
 // 浅色主题
 :root {
   --menu-background: #fff;
-  --menu-text: #4e5969;
+  --menu-text: #253044;
   --menu-active-text: var(--el-menu-active-color);
-  --menu-active-bg: #e8f3ff;
-  --menu-hover: #f2f6fc;
-  --menu-icon-color: #86909c;
+  --menu-active-bg: var(--el-color-primary-light-9);
+  --menu-hover: var(--surface-subtle);
+  --menu-icon-color: #48566b;
   --menu-border: var(--card-border);
   --sidebar-logo-background: #fff;
   --sidebar-logo-text-color: #1d2129;
 
   // 中性色阶：画布 / 表面 / 微底 三档
-  --page-bg: #f5f6f8;
+  --page-bg: #fff;
+  --tabs-bg: #fafafb;
   --content-bg: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --border-color: #eef1f5;
-  --card-border: #e9edf2;
+  --surface-subtle: #f2f3f5;
+  --table-header-bg: #f7f8fa;
+  --border-color: #e5e6eb;
+  --card-border: #e5e7eb;
   --card-border-hover: #dce3eb;
 
   // 圆角阶：卡片 / 控件 / 胶囊
-  --card-radius: 12px;
-  --radius-control: 8px;
+  --card-radius: 6px;
+  --radius-control: 4px;
+  --toolbar-button-size: 30px;
   --radius-pill: 999px;
 
   // 阴影三档：静置 / 抬升 / 浮层
-  --card-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
-  --card-shadow-hover: 0 12px 28px rgb(16 24 40 / 8%), 0 4px 10px rgb(16 24 40 / 5%);
+  --card-shadow: none;
+  --card-shadow-hover: 0 3px 10px rgb(var(--shadow-rgb) / 6%);
   --shadow-rgb: 15 23 42;
-  --shadow-overlay: 0 18px 48px rgb(var(--shadow-rgb) / 18%);
+  --shadow-overlay: 0 10px 32px rgb(var(--shadow-rgb) / 14%);
 
   // 舒展间距：页边距 / 区块间隙
   --page-padding: 20px;
   --page-gap: 16px;
 
   // 字阶：页标题 / 卡标题 / 正文 / 次级 / 辅助
+  --font-family-base:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
   --font-size-page-title: 20px;
-  --font-size-card-title: 15px;
+  --font-size-card-title: 16px;
   --font-size-body: 14px;
   --font-size-secondary: 13px;
   --font-size-aux: 12px;
-
-  // 品牌时刻：主按钮渐变与投影
-  --brand-gradient: linear-gradient(135deg, #165dff 0%, #4080ff 100%);
-  --brand-shadow: 0 4px 10px rgb(22 93 255 / 24%);
-  --brand-shadow-hover: 0 6px 16px rgb(22 93 255 / 32%);
 
   --chart-1: #165dff;
   --chart-2: #14c9c9;
@@ -85,17 +86,17 @@ html.dark {
   --sidebar-logo-background: rgb(0 0 0 / 20%);
   --sidebar-logo-text-color: #fff;
   --page-bg: #0d1117;
+  --tabs-bg: var(--page-bg);
   --content-bg: #161618;
   --surface-subtle: #1b1f26;
+  --table-header-bg: #171b22;
   --border-color: rgb(255 255 255 / 8%);
   --card-border: rgb(255 255 255 / 10%);
   --card-border-hover: rgb(255 255 255 / 16%);
   --card-shadow: none;
-  --card-shadow-hover: 0 12px 28px rgb(0 0 0 / 45%);
+  --card-shadow-hover: 0 3px 12px rgb(0 0 0 / 28%);
   --shadow-rgb: 0 0 0;
-  --shadow-overlay: 0 18px 48px rgb(var(--shadow-rgb) / 55%);
-  --brand-shadow: 0 4px 12px rgb(22 93 255 / 35%);
-  --brand-shadow-hover: 0 6px 18px rgb(22 93 255 / 45%);
+  --shadow-overlay: 0 12px 36px rgb(var(--shadow-rgb) / 40%);
   --chart-2: #37d4cf;
 }
 

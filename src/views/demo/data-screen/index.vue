@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import type { Directive } from "vue";
-import DataScreenHeader from "./components/data-screen-header.vue";
+import DataScreenHeader from "./components/DataScreenHeader.vue";
 
 import "./assets/styles/index.scss";
 

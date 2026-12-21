@@ -31,7 +31,7 @@
                 'is-active': row.id === currentRole?.id,
                 'is-disabled': row.status === CommonStatus.DISABLED,
               }"
-              @click="handleRoleClick(row)"
+              @click="handleSelectRole(row)"
             >
               <div class="aside-list__info">
                 <span class="aside-list__title">
@@ -79,16 +79,14 @@
             />
           </el-scrollbar>
 
-          <div class="role-page__footer">
-            <span class="role-page__footer-total">共 {{ total }} 个</span>
-            <el-pagination
+          <div class="aside-list__footer">
+            <span class="aside-list__total">共 {{ total }} 个</span>
+            <Pagination
               v-model:current-page="params.pageNum"
-              :page-size="params.pageSize"
+              v-model:page-size="params.pageSize"
+              compact
               :total="total"
-              layout="prev, pager, next"
-              size="small"
-              background
-              @current-change="fetchData()"
+              @change="fetchData()"
             />
           </div>
         </div>
@@ -108,44 +106,43 @@
     </aside>
 
     <div class="page-main">
-      <el-card v-if="currentRole" ref="permWrapperRef" class="page-content" shadow="never">
-        <div class="role-perm__header">
+      <el-card
+        v-if="currentRole"
+        ref="permWrapperRef"
+        class="page-content page-content--flush"
+        shadow="never"
+      >
+        <TableToolbar
+          :loading="permLoading"
+          @refresh="handleRefreshPerm"
+          @toggle-fullscreen="toggleFullscreen"
+        >
           <span class="role-perm__title">功能权限</span>
           <el-tag type="primary" effect="plain">{{ currentRole.name }}</el-tag>
           <el-tag v-if="isRootRole" type="warning" effect="plain">
             超级管理员拥有全部权限，无需分配
           </el-tag>
 
-          <div class="role-perm__actions">
+          <template #actions>
             <el-input
               v-model="permKeywords"
-              class="role-perm__search"
+              class="table-toolbar__search"
+              :prefix-icon="Search"
               placeholder="权限名称"
+              aria-label="搜索权限名称"
               clearable
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
+            />
 
             <el-segmented v-model="checkMode" :options="CHECK_MODE_OPTIONS" />
 
-            <el-tooltip :content="isAllCollapsed ? '展开' : '收缩'" placement="top">
-              <el-button class="page-icon-btn" @click="toggleAllGroups">
+            <el-tooltip :content="isAllCollapsed ? '展开全部' : '收起全部'" placement="top">
+              <el-button
+                class="icon-btn"
+                :aria-label="isAllCollapsed ? '展开全部' : '收起全部'"
+                @click="toggleAllGroups"
+              >
                 <span v-if="isAllCollapsed" class="i-svg:add-box" />
                 <span v-else class="i-svg:checkbox-indeterminate" />
-              </el-button>
-            </el-tooltip>
-
-            <el-tooltip content="刷新" placement="top">
-              <el-button class="page-icon-btn" @click="handleRefreshPerm">
-                <el-icon><Refresh /></el-icon>
-              </el-button>
-            </el-tooltip>
-
-            <el-tooltip content="全屏" placement="top">
-              <el-button class="page-icon-btn" @click="toggleFullscreen">
-                <el-icon><FullScreen /></el-icon>
               </el-button>
             </el-tooltip>
 
@@ -153,13 +150,13 @@
               v-hasPerm="['sys:role:assign']"
               type="primary"
               :loading="saving"
-              :disabled="isRootRole"
+              :disabled="isRootRole || permLoading"
               @click="handleSavePerm"
             >
               保存
             </el-button>
-          </div>
-        </div>
+          </template>
+        </TableToolbar>
 
         <div class="page-table-wrapper">
           <el-table
@@ -279,7 +276,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确定</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
           <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
@@ -295,14 +292,13 @@ import {
   CaretRight,
   Delete,
   Edit,
-  FullScreen,
   Plus,
-  Refresh,
   Search,
 } from "@element-plus/icons-vue";
 import { useFullscreen } from "@vueuse/core";
 import type { FormInstance, FormRules } from "element-plus";
 
+import TableToolbar from "@/components/TableToolbar/index.vue";
 import RoleAPI from "@/api/system/role";
 import type { RoleForm, RoleItem, RoleQuery } from "@/api/system/role";
 import MenuAPI from "@/api/system/menu";
@@ -482,6 +478,9 @@ let descendantIdsById = new Map<string, string[]>();
 // 菜单树只请求一次，切换角色时复用
 let menuTreeLoaded = false;
 
+// 权限回显序号，慢响应不得覆盖后选中的角色
+let permRevision = 0;
+
 /**
  * 按关键字过滤权限行：命中行连同祖先链保留，目录名命中时展开整棵子树
  *
@@ -574,18 +573,22 @@ function resolveRowClass({ row }: { row: PermRow }): string {
 async function loadRolePerm(roleId?: string): Promise<void> {
   if (!roleId) return;
 
+  const revision = ++permRevision;
   permLoading.value = true;
   try {
     await loadMenuTree();
+    if (revision !== permRevision) return;
+
     // 超级管理员拥有全部权限，不回显勾选
     if (currentRole.value?.code === ROLE_ROOT) {
       checkedIds.value = new Set();
       return;
     }
     const menuIds = await RoleAPI.getRoleMenuIds(roleId);
+    if (revision !== permRevision) return;
     checkedIds.value = new Set(menuIds.map((menuId) => String(menuId)));
   } finally {
-    permLoading.value = false;
+    if (revision === permRevision) permLoading.value = false;
   }
 }
 
@@ -617,7 +620,7 @@ const handleSearchInput = useDebounceFn(handleQuery, 300);
  *
  * @param row 角色行
  */
-async function handleRoleClick(row: RoleItem): Promise<void> {
+async function handleSelectRole(row: RoleItem): Promise<void> {
   if (row.id === currentRole.value?.id) return;
   currentRole.value = row;
   await loadRolePerm(row.id);
@@ -691,6 +694,9 @@ async function handleRefreshPerm(): Promise<void> {
  * 提交当前角色的菜单权限配置
  */
 async function handleSavePerm(): Promise<void> {
+  // 回显未完成时勾选仍属于上一个角色，提交中的重复点击直接丢弃
+  if (saving.value || permLoading.value) return;
+
   const roleId = currentRole.value?.id;
   if (!roleId) return;
 
@@ -797,22 +803,26 @@ async function handleEdit(roleId?: string): Promise<void> {
   openDialog();
 }
 
+const isSaving = ref(false);
+
 /**
  * 校验并提交角色表单
  *
  * 非自定义数据权限时丢弃部门 ID
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await roleFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
+  if (isSaving.value) return;
 
-  const submitData: RoleForm = { ...formData };
-  if (submitData.dataScope !== DATA_SCOPE_CUSTOM) {
-    submitData.deptIds = undefined;
-  }
-
-  loading.value = true;
+  isSaving.value = true;
   try {
+    const valid = await roleFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+
+    const submitData: RoleForm = { ...formData };
+    if (submitData.dataScope !== DATA_SCOPE_CUSTOM) {
+      submitData.deptIds = undefined;
+    }
+
     const roleId = formData.id;
     if (roleId) {
       await RoleAPI.update(roleId, submitData);
@@ -824,7 +834,7 @@ async function handleSubmit(): Promise<void> {
     closeDialog();
     void fetchData(roleId);
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
 
@@ -865,19 +875,6 @@ onMounted(() => {
 <style lang="scss" scoped>
 .role-page {
   --page-aside-width: 280px;
-
-  &__footer {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-  }
-
-  &__footer-total {
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-  }
 }
 
 .role-perm {
@@ -885,29 +882,6 @@ onMounted(() => {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
-  }
-
-  &__header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 12px;
-    align-items: center;
-    padding-bottom: 16px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-left: auto;
-  }
-
-  // 类名控制宽度，UnoCSS 原子类会被按需注入的 .el-input 宽度覆盖
-  &__search {
-    width: 220px;
   }
 
   &__title {

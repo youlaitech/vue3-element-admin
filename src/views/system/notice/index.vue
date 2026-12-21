@@ -1,65 +1,44 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-filter">
-        <el-form ref="queryFormRef" :model="params" :inline="true" label-suffix=":">
-          <el-form-item label="标题" prop="title">
-            <el-input
-              v-model="params.title"
-              placeholder="标题"
-              clearable
-              @keyup.enter="handleQuery()"
-            />
-          </el-form-item>
+    <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
+      <el-form-item prop="title">
+        <el-input
+          v-model="params.title"
+          placeholder="搜索通知标题"
+          aria-label="搜索通知标题"
+          :prefix-icon="Search"
+          clearable
+        />
+      </el-form-item>
 
-          <el-form-item label="发布状态" prop="publishStatus">
-            <el-select
-              v-model="params.publishStatus"
-              class="w-field-sm"
-              clearable
-              placeholder="全部"
-            >
-              <el-option :value="NOTICE_STATUS_DRAFT" label="未发布" />
-              <el-option :value="NOTICE_STATUS_PUBLISHED" label="已发布" />
-              <el-option :value="NOTICE_STATUS_REVOKED" label="已撤回" />
-            </el-select>
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery()">搜索</el-button>
-            <el-button @click="handleResetQuery()">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
-          <el-button v-hasPerm="['sys:notice:create']" type="primary" @click="openDialog()">
-            新增通知
-          </el-button>
-          <el-button
-            v-hasPerm="['sys:notice:delete']"
-            type="danger"
-            :disabled="!hasSelection"
-            @click="handleDelete()"
-          >
-            删除
-          </el-button>
-        </div>
-        <div class="page-toolbar__right">
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="fetchData">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+      <el-form-item label="发布状态" prop="publishStatus">
+        <el-select v-model="params.publishStatus" class="w-field-sm" clearable placeholder="全部">
+          <el-option :value="NOTICE_STATUS_DRAFT" label="未发布" />
+          <el-option :value="NOTICE_STATUS_PUBLISHED" label="已发布" />
+          <el-option :value="NOTICE_STATUS_REVOKED" label="已撤回" />
+        </el-select>
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar :loading="loading" @refresh="fetchData" @toggle-fullscreen="toggleFullscreen">
+        <el-button
+          v-if="hasSelection"
+          v-hasPerm="['sys:notice:delete']"
+          type="danger"
+          plain
+          @click="handleDelete()"
+        >
+          批量删除 ({{ selectedIds.length }})
+        </el-button>
+        <el-button
+          v-hasPerm="['sys:notice:create']"
+          :icon="Plus"
+          type="primary"
+          @click="openDialog()"
+        >
+          新增通知
+        </el-button>
+      </TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           v-loading="loading"
@@ -70,15 +49,20 @@
           highlight-current-row
           @selection-change="handleSelectionChange"
         >
-          <el-table-column type="selection" width="55" align="center" />
-          <el-table-column type="index" label="序号" width="60" />
+          <el-table-column type="selection" width="42" align="center" />
           <el-table-column label="通知标题" prop="title" min-width="200" />
-          <el-table-column align="center" label="通知类型" width="150">
+          <el-table-column align="center" label="通知类型" width="104">
             <template #default="scope">
               <DictTag v-model="scope.row.type" :code="'notice_type'" />
             </template>
           </el-table-column>
-          <el-table-column align="center" label="发布人" prop="publisherName" width="150" />
+          <el-table-column
+            align="center"
+            label="发布人"
+            prop="publisherName"
+            width="112"
+            show-overflow-tooltip
+          />
           <el-table-column align="center" label="通知等级" width="100">
             <template #default="scope">
               <DictTag v-model="scope.row.level" code="notice_level" />
@@ -181,12 +165,12 @@
         </el-table>
       </div>
 
-      <pagination
+      <Pagination
         v-if="total > 0"
-        v-model:total="total"
-        v-model:page="params.pageNum"
-        v-model:limit="params.pageSize"
-        @pagination="fetchData"
+        v-model:current-page="params.pageNum"
+        v-model:page-size="params.pageSize"
+        :total="total"
+        @change="fetchData"
       />
     </el-card>
 
@@ -254,7 +238,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit()">确定</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit()">确定</el-button>
           <el-button @click="closeDialog()">取消</el-button>
         </div>
       </template>
@@ -310,7 +294,9 @@
 </template>
 
 <script setup lang="ts">
-import { Close, CopyDocument, FullScreen, Refresh } from "@element-plus/icons-vue";
+import { Close, CopyDocument, FullScreen, Plus, Search } from "@element-plus/icons-vue";
+import SearchForm from "@/components/SearchForm/index.vue";
+import TableToolbar from "@/components/TableToolbar/index.vue";
 
 import type { FormInstance, FormRules } from "element-plus";
 import DOMPurify from "dompurify";
@@ -329,7 +315,7 @@ defineOptions({
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
-const queryFormRef = ref<FormInstance>();
+const searchFormRef = ref<InstanceType<typeof SearchForm>>();
 const noticeFormRef = ref<FormInstance>();
 
 // 通知发布状态：0=未发布，1=已发布，-1=已撤回
@@ -351,7 +337,7 @@ const { loading, list, total, params, fetchData, handleQuery, handleResetQuery }
     publishStatus: undefined,
   },
   request: NoticeAPI.getPage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
 
 const { selectedIds, hasSelection, handleSelectionChange } = useTableSelection<NoticeItem>();
@@ -498,15 +484,19 @@ function closeDialog(): void {
   resetForm();
 }
 
+const isSaving = ref(false);
+
 /**
  * 校验并提交通知表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await noticeFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
+  if (isSaving.value) return;
 
-  loading.value = true;
+  isSaving.value = true;
   try {
+    const valid = await noticeFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+
     const payload = buildSubmitPayload();
     const id = formData.id;
     if (id) {
@@ -519,7 +509,7 @@ async function handleSubmit(): Promise<void> {
     closeDialog();
     void handleResetQuery();
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
 

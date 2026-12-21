@@ -5,7 +5,12 @@ import { ElLoading } from "element-plus";
  * 把生成的代码写入本地目录
  */
 export function useLocalWrite(genConfigFormData: Ref<GenConfigForm>) {
-  const supportsFSAccess = typeof (window as any).showDirectoryPicker === "function";
+  const pickDirectory = (
+    window as Window & {
+      showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle>;
+    }
+  ).showDirectoryPicker?.bind(window);
+  const supportsFSAccess = Boolean(pickDirectory);
 
   const writeDialog = reactive({ visible: false });
   const frontendDirHandle = ref<FileSystemDirectoryHandle | null>(null);
@@ -46,7 +51,8 @@ export function useLocalWrite(genConfigFormData: Ref<GenConfigForm>) {
    */
   async function pickFrontendDir() {
     try {
-      frontendDirHandle.value = await (window as any).showDirectoryPicker();
+      if (!pickDirectory) return;
+      frontendDirHandle.value = await pickDirectory();
       frontendDirPath.value = frontendDirHandle.value?.name || "";
       ElMessage.success("前端目录选择成功");
     } catch {
@@ -59,7 +65,8 @@ export function useLocalWrite(genConfigFormData: Ref<GenConfigForm>) {
    */
   async function pickBackendDir() {
     try {
-      backendDirHandle.value = await (window as any).showDirectoryPicker();
+      if (!pickDirectory) return;
+      backendDirHandle.value = await pickDirectory();
       backendDirPath.value = backendDirHandle.value?.name || "";
       ElMessage.success("后端目录选择成功");
     } catch {

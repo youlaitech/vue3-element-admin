@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/table-select/index.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"
@@ -27,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import type { UserItem } from "@/api/system/user";
 import { Link } from "@element-plus/icons-vue";
 defineOptions({
   name: "TableSelect",
@@ -35,24 +37,11 @@ defineOptions({
 import selectConfig from "./config/select";
 import { useDictStore } from "@/stores";
 const dictStore = useDictStore();
-interface IUser {
-  id: string;
-  username: string;
-  nickname: string;
-  mobile: string;
-  gender: string;
-  avatar: string;
-  email: string | null;
-  status: number;
-  deptName: string;
-  roleNames: string;
-  createTime: string;
-}
-const selectedUser = ref<IUser>();
+const selectedUser = ref<UserItem>();
 /**
  * 确认选择并回填
  */
-function handleConfirm(data: IUser[]) {
+function handleConfirm(data: UserItem[]) {
   selectedUser.value = data[0];
 }
 const text = computed(() => {

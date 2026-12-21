@@ -1,9 +1,8 @@
 import type { RouteRecordRaw } from "vue-router";
 import { constantRoutes, Layout } from "@/router";
 import { resolveComponent } from "@/router/views";
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 import router from "@/router";
-import { useUserStoreHook } from "@/stores/user";
 import { isExternal, joinRoutePath, resolveExternalUrl } from "@/utils";
 
 import MenuAPI from "@/api/system/menu";
@@ -37,11 +36,13 @@ export const usePermissionStore = defineStore("permission", () => {
   }
 
   /**
-   * 设置混合布局左侧菜单
+   * 设置混合布局左侧菜单：首页与单页菜单自身不作为侧边子菜单
    */
   const setMixLayoutSideMenus = (parentPath: string) => {
     const parentMenu = routes.value.find((item: RouteRecordRaw) => item.path === parentPath);
-    mixLayoutSideMenus.value = parentMenu?.children || [];
+    const children = parentMenu?.children ?? [];
+    const isSinglePage = parentPath === "/" || (children.length === 1 && children[0].path === "");
+    mixLayoutSideMenus.value = isSinglePage ? [] : children;
   };
 
   /**
@@ -94,27 +95,6 @@ export const usePermissionStore = defineStore("permission", () => {
     return pendingReload;
   }
 
-  let pendingPermissionRefresh: Promise<void> | null = null;
-
-  /**
-   * 刷新权限：重新拉取用户信息并重建动态路由
-   */
-  async function refreshPermissions(): Promise<void> {
-    if (pendingPermissionRefresh) return pendingPermissionRefresh;
-
-    pendingPermissionRefresh = (async () => {
-      try {
-        const userStore = useUserStoreHook();
-        await userStore.fetchUserInfo();
-        await reloadRoutes();
-      } finally {
-        pendingPermissionRefresh = null;
-      }
-    })();
-
-    return pendingPermissionRefresh;
-  }
-
   return {
     routes,
     mixLayoutSideMenus,
@@ -123,7 +103,6 @@ export const usePermissionStore = defineStore("permission", () => {
     setMixLayoutSideMenus,
     resetRouter,
     reloadRoutes,
-    refreshPermissions,
   };
 });
 

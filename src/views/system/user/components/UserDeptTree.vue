@@ -1,6 +1,6 @@
 <template>
   <el-card shadow="never" class="dept-card">
-    <el-input v-model="deptName" class="mb-[10px]" placeholder="搜索部门" clearable>
+    <el-input v-model="deptName" aria-label="搜索部门" placeholder="搜索部门" clearable>
       <template #prefix>
         <el-icon><Search /></el-icon>
       </template>
@@ -9,6 +9,8 @@
     <el-tree
       ref="deptTreeRef"
       class="dept-card__tree"
+      node-key="value"
+      :current-node-key="deptId"
       :data="deptList"
       :props="{ children: 'children', label: 'label', disabled: '' }"
       :expand-on-click-node="false"
@@ -23,55 +25,28 @@
 import { Search } from "@element-plus/icons-vue";
 import DeptAPI from "@/api/system/dept";
 import type { OptionItem } from "@/api/common";
-import type { TreeNodeData } from "element-plus/es/components/tree";
+import type { TreeInstance, TreeNodeData } from "element-plus";
 
-// 用户部门树：按部门筛选用户
-const props = defineProps({
-  modelValue: {
-    type: [String, Number],
-    default: undefined,
-  },
-});
+const deptId = defineModel<string | number>();
+const emit = defineEmits<{ "node-click": [] }>();
 
 const deptList = ref<OptionItem[]>();
-const deptTreeRef = ref();
+const deptTreeRef = ref<TreeInstance>();
 const deptName = ref("");
 
-const emits = defineEmits(["node-click"]);
+watch(deptName, (keyword) => deptTreeRef.value?.filter(keyword));
 
-const deptId = useVModel(props, "modelValue", emits);
-
-watchEffect(
-  () => {
-    deptTreeRef.value?.filter(deptName.value);
-  },
-  {
-    flush: "post",
-  },
-);
-
-/**
- * 部门树的节点过滤
- */
 function handleFilter(value: string, data: TreeNodeData): boolean {
-  if (!value) {
-    return true;
-  }
-  return String(data.label ?? "").includes(value);
+  return String(data.label ?? "").includes(value.trim());
 }
 
-/**
- * 点击部门树节点
- */
 function handleNodeClick(data: OptionItem): void {
   deptId.value = data.value;
-  emits("node-click");
+  emit("node-click");
 }
 
-onBeforeMount(() => {
-  void DeptAPI.getOptions().then((data) => {
-    deptList.value = data;
-  });
+onBeforeMount(async () => {
+  deptList.value = await DeptAPI.getOptions();
 });
 </script>
 
@@ -86,9 +61,10 @@ onBeforeMount(() => {
   :deep(.el-card__body) {
     display: flex;
     flex-direction: column;
+    gap: 12px;
     height: 100%;
     min-height: 0;
-    padding: 12px;
+    padding: 14px 12px;
   }
 }
 

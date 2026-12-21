@@ -165,7 +165,7 @@ const defaultFieldConfigs = [
 ];
 
 /** 生成配置数据源（内存态，POST 保存、DELETE 重置） */
-const genConfigMap: Record<string, any> = {
+const genConfigMap: Record<string, Record<string, unknown>> = {
   sys_user: {
     id: "1",
     tableName: "sys_user",

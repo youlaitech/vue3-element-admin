@@ -1,7 +1,8 @@
+import type { ConfigForm } from "@/api/system/config";
 import { defineMock } from "./base";
 
 /** 配置数据源（内存态，支持增删改） */
-const configList: Array<Record<string, any>> = [
+const configList: (ConfigForm & { id: string })[] = [
   {
     id: "1",
     configName: "用户管理-账号初始密码",

@@ -269,7 +269,7 @@ export default defineMock([
 ]);
 
 // 字典映射表数据
-const dictMap: Record<string, any> = {
+const dictMap: Record<string, Record<string, unknown>> = {
   1: {
     id: "1",
     name: "性别",
@@ -291,7 +291,7 @@ const dictMap: Record<string, any> = {
 };
 
 // 字典项数据：tagType 取全称（primary、success 等），对应 sys_dict_item.tag_type
-const dictItemList: Record<string, any[]> = {
+const dictItemList: Record<string, Array<{ id: string } & Record<string, unknown>>> = {
   gender: [
     {
       id: "1",
@@ -393,6 +393,8 @@ const dictItemList: Record<string, any[]> = {
 };
 
 // 字典项映射表数据（按 id 取单条，供编辑回显）
-const dictItemMap: Record<string, any> = Object.values(dictItemList)
-  .flat()
-  .reduce((map, item) => ({ ...map, [item.id]: item }), {});
+const dictItemMap = Object.fromEntries(
+  Object.values(dictItemList)
+    .flat()
+    .map((item) => [item.id, item]),
+);

@@ -28,7 +28,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "/redirect/:path(.*)",
-        component: () => import("@/views/internal/redirect.vue"),
+        component: () => import("@/views/common/redirect.vue"),
       },
     ],
   },
@@ -53,7 +53,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     name: "FormShare",
     component: async () => {
       await ensureFormCreate();
-      return import("@/views/extensions/dynamic-form/share.vue");
+      return import("@/views/form/share.vue");
     },
     meta: { hidden: true, title: "表单填写" },
   },
@@ -83,24 +83,24 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "401",
-        component: () => import("@/views/internal/error/401.vue"),
+        component: () => import("@/views/common/error/401.vue"),
         meta: { hidden: true },
       },
       {
         path: "404",
-        component: () => import("@/views/internal/error/404.vue"),
+        component: () => import("@/views/common/error/404.vue"),
         meta: { hidden: true },
       },
       {
         path: "profile",
         name: "Profile",
-        component: () => import("@/views/workspace/account/index.vue"),
+        component: () => import("@/views/profile/index.vue"),
         meta: { title: "个人中心", icon: "user", hidden: true },
       },
       {
         path: "profile/notice",
         name: "MyNotice",
-        component: () => import("@/views/workspace/notifications/index.vue"),
+        component: () => import("@/views/profile/notice.vue"),
         meta: { title: "我的通知", icon: "user", hidden: true },
       },
       {

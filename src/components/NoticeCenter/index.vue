@@ -1,13 +1,13 @@
 <template>
   <el-dropdown class="notice__dropdown" trigger="click" @visible-change="handleVisibleChange">
-    <div class="notice__trigger">
+    <button type="button" class="notice__trigger" :aria-label="`通知中心，${unreadTotal} 条未读`">
       <div class="notice__icon">
         <el-icon class="notice__bell" :size="16">
           <Bell />
         </el-icon>
         <span v-if="unreadTotal > 0" class="notice__pulse" />
       </div>
-    </div>
+    </button>
 
     <template #dropdown>
       <div class="notice__panel">
@@ -15,6 +15,7 @@
           <button
             type="button"
             :class="['notice__tab', { 'is-active': activeStatus === 0 }]"
+            :aria-pressed="activeStatus === 0"
             @click.stop="switchStatus(0)"
           >
             <span>未读</span>
@@ -25,6 +26,7 @@
           <button
             type="button"
             :class="['notice__tab', { 'is-active': activeStatus === 1 }]"
+            :aria-pressed="activeStatus === 1"
             @click.stop="switchStatus(1)"
           >
             已读
@@ -38,9 +40,9 @@
             :class="['notice__item', { 'is-read': item.isRead === 1 }]"
           >
             <DictTag v-model="item.type" code="notice_type" size="small" />
-            <el-text size="small" class="notice__title" truncated @click="read(item.id)">
+            <button type="button" class="notice__title" @click="readNotice(item.id)">
               {{ item.title }}
-            </el-text>
+            </button>
 
             <div class="notice__time">
               {{ item.publishTime }}
@@ -53,13 +55,13 @@
 
         <el-divider class="notice__divider" />
         <div class="notice__footer">
-          <el-link type="primary" underline="never" @click="goMore">
+          <el-link type="primary" underline="never" @click="goToNoticeList">
             <span class="notice__link">查看更多</span>
             <el-icon class="notice__link">
               <ArrowRight />
             </el-icon>
           </el-link>
-          <el-link v-if="unreadTotal > 0" type="primary" underline="never" @click="readAll">
+          <el-link v-if="unreadTotal > 0" type="primary" underline="never" @click="markAllAsRead">
             <span class="notice__link">全部已读</span>
           </el-link>
         </div>
@@ -83,9 +85,9 @@ const {
   dialogVisible,
   switchStatus,
   refresh,
-  read,
-  readAll,
-  goMore,
+  readNotice,
+  markAllAsRead,
+  goToNoticeList,
 } = useNotice();
 
 /**
@@ -108,7 +110,20 @@ function handleVisibleChange(visible: boolean) {
     justify-content: center;
     width: 100%;
     height: 100%;
+  }
+
+  &__trigger,
+  &__title {
+    padding: 0;
     color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: 2px;
+    }
   }
 
   &__trigger {
@@ -229,7 +244,11 @@ function handleVisibleChange(visible: boolean) {
 
   &__title {
     min-width: 0;
-    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
   }
 
   &__time {

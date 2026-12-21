@@ -6,6 +6,7 @@
       tag="a"
       href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/table/auto-operation-column.vue"
       target="_blank"
+      rel="noopener noreferrer"
       link
       type="info"
       size="small"

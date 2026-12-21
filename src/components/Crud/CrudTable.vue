@@ -35,16 +35,20 @@
               />
             </template>
             <el-scrollbar max-height="350px">
-              <template v-for="col in columns" :key="col.columnKey ?? col.prop ?? col.type">
-                <el-checkbox
-                  v-if="col.prop"
-                  v-model="col.show"
-                  :disabled="col.hideable === false"
-                  :label="col.label"
-                />
-              </template>
-              <el-button link @click="restoreColumns">恢复默认列</el-button>
+              <div class="crud-table__column-list">
+                <template v-for="col in columns" :key="col.columnKey ?? col.prop ?? col.type">
+                  <el-checkbox
+                    v-if="col.prop"
+                    v-model="col.show"
+                    :disabled="col.hideable === false"
+                    :label="col.label"
+                  />
+                </template>
+              </div>
             </el-scrollbar>
+            <div class="crud-table__column-footer">
+              <el-button link @click="restoreColumns">恢复默认列</el-button>
+            </div>
           </el-popover>
           <slot
             v-else-if="btn.key !== 'columns' && isActionVisible(btn)"
@@ -126,7 +130,12 @@
             </template>
             <template v-else-if="col.cellType === 'url'">
               <template v-if="col.prop">
-                <el-link type="primary" :href="scope.row[col.prop]" target="_blank">
+                <el-link
+                  type="primary"
+                  :href="scope.row[col.prop]"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {{ scope.row[col.prop] }}
                 </el-link>
               </template>
@@ -323,7 +332,7 @@
       </template>
     </el-dialog>
     <el-dialog
-      v-model="importModalVisible"
+      v-model="importDialogVisible"
       :close-on-click-modal="!importing"
       :close-on-press-escape="!importing"
       :show-close="!importing"
@@ -331,7 +340,7 @@
       title="导入数据"
       width="600px"
       class="crud-table-dialog"
-      @close="handleCloseImportModal"
+      @close="closeImportDialog"
     >
       <el-alert v-if="importError" :title="importError" type="error" :closable="false" />
       <el-scrollbar max-height="60vh">
@@ -386,7 +395,7 @@
           >
             确定
           </el-button>
-          <el-button :disabled="importing" @click="handleCloseImportModal">取消</el-button>
+          <el-button :disabled="importing" @click="closeImportDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -421,10 +430,10 @@ import {
   type TableInstance,
 } from "element-plus";
 import { reactive, ref, computed } from "vue";
-import type { Column, Workbook } from "exceljs";
+
 import { cloneDeep } from "lodash-es";
 import { downloadFile } from "@/utils/download";
-import { parseWorksheetRows, readImportSummary } from "./utils/workbook";
+import { readWorkbookRows, readImportSummary, downloadWorkbook } from "./utils/workbook";
 import type {
   CrudTableConfig,
   CrudRecord,
@@ -867,13 +876,6 @@ function closeExportDialog() {
     exportFormRef.value?.clearValidate();
   });
 }
-/**
- * 按需加载 ExcelJS 并创建工作簿
- */
-async function createWorkbook(): Promise<Workbook> {
-  const ExcelJS = await import("exceljs");
-  return new ExcelJS.Workbook();
-}
 
 /**
  * 按所选字段和数据范围生成 Excel 文件
@@ -882,7 +884,7 @@ async function exportRows(): Promise<void> {
   const query = getExportQuery();
   const fileName = exportForm.fileName || "export";
   const sheetName = exportForm.sheetName || "sheet";
-  const exportColumns: Partial<Column>[] = columns.value
+  const exportColumns = columns.value
     .filter(
       (col) =>
         col.cellType !== "actions" && col.label && col.prop && exportForm.fields.includes(col.prop),
@@ -896,16 +898,12 @@ async function exportRows(): Promise<void> {
     if (!action) throw new Error("未配置全量导出接口");
     rows = await action(query);
   }
-  const workbook = await createWorkbook();
-  const worksheet = workbook.addWorksheet(sheetName);
-  worksheet.columns = exportColumns;
-  worksheet.addRows(rows);
-  saveXlsx(await workbook.xlsx.writeBuffer(), fileName);
+  await downloadWorkbook(fileName, sheetName, exportColumns, rows);
 }
 
 const isFileImport = ref(false);
 const uploadRef = ref<UploadInstance>();
-const importModalVisible = ref(false);
+const importDialogVisible = ref(false);
 const importing = ref(false);
 const importError = ref("");
 const importFormRef = ref<FormInstance>();
@@ -921,9 +919,9 @@ const importFormRules: FormRules = {
 /**
  * 打开导入表单，区分文件上传与浏览器解析
  */
-function handleOpenImportModal(isFile: boolean = false) {
+function openImportDialog(isFile: boolean = false) {
   importError.value = "";
-  importModalVisible.value = true;
+  importDialogVisible.value = true;
   isFileImport.value = isFile;
 }
 /**
@@ -969,7 +967,7 @@ async function handleImportSubmit(): Promise<void> {
       return;
     }
     ElMessage.success("导入成功");
-    handleCloseImportModal();
+    closeImportDialog();
     await refresh(true).catch(() => undefined);
   } catch (error) {
     importError.value = error instanceof Error ? error.message : "导入失败，请重试";
@@ -981,8 +979,8 @@ async function handleImportSubmit(): Promise<void> {
 /**
  * 关闭并重置导入表单
  */
-function handleCloseImportModal() {
-  importModalVisible.value = false;
+function closeImportDialog() {
+  importDialogVisible.value = false;
   importFormRef.value?.resetFields();
   void nextTick(() => {
     importFormRef.value?.clearValidate();
@@ -1006,13 +1004,7 @@ async function importRows(): Promise<unknown> {
   if (!action) throw new Error("未配置数据导入接口");
   const file = importFormData.files[0]?.raw;
   if (!file) throw new Error("请选择导入文件");
-  const workbook = await createWorkbook();
-  await workbook.xlsx.load(await file.arrayBuffer());
-  const worksheet = workbook.getWorksheet(1);
-  if (!worksheet) throw new Error("工作簿没有工作表");
-  const rows = parseWorksheetRows(worksheet);
-  if (!rows.length) throw new Error("未解析到数据");
-  return action(rows);
+  return action(await readWorkbookRows(file));
 }
 /**
  * 执行内置工具，或发出自定义工具栏事件
@@ -1034,7 +1026,7 @@ async function handleToolbar(key: string): Promise<void> {
     case "import":
       if (config.value.importFile && config.value.importRows && !config.value.importMode)
         throw new Error("同时配置两种导入回调时，请指定 importMode");
-      handleOpenImportModal(
+      openImportDialog(
         config.value.importMode ? config.value.importMode === "file" : !!config.value.importFile,
       );
       break;
@@ -1251,13 +1243,6 @@ function clearFilters(): void {
 
 if (props.autoLoad !== false) void loadData().catch(() => undefined);
 
-/**
- * 将工作簿保存为 .xlsx 文件
- */
-function saveXlsx(fileData: BlobPart, fileName: string): void {
-  downloadFile({ data: fileData }, fileName.endsWith(".xlsx") ? fileName : fileName + ".xlsx");
-}
-
 defineExpose({
   loadData,
   exportFile,
@@ -1293,6 +1278,7 @@ defineExpose({
 
   @media (min-width: 768px) {
     display: flex;
+    flex-direction: column;
     overflow: auto;
   }
 
@@ -1317,6 +1303,17 @@ defineExpose({
     @media (min-width: 768px) {
       column-gap: 0.75rem;
     }
+  }
+
+  &__column-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  &__column-footer {
+    margin-top: 0.5rem;
   }
 
   &__alert {

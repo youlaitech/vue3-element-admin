@@ -65,15 +65,17 @@ const toolbarConfig: Partial<IToolbarConfig> = {};
 
 // 编辑器配置
 const editorConfig: Partial<IEditorConfig> = {
-  placeholder: "请输入内容..",
+  placeholder: "请输入内容",
   MENU_CONF: {
     uploadImage: {
       /**
        * 上传编辑器图片并插入返回的文件地址
        */
-      async customUpload(file: File, insertFn: InsertFnType) {
-        const data = await FileAPI.uploadFile(file);
-        insertFn(data.url, data.name, data.url);
+      customUpload(file: File, insertFn: InsertFnType): void {
+        // 上传失败由请求拦截器提示，编辑器的回调不接收 Promise。
+        void FileAPI.uploadFile(file)
+          .then((data) => insertFn(data.url, data.name, data.url))
+          .catch((error) => console.error("[WangEditor] 图片上传或插入失败", error));
       },
     },
   },

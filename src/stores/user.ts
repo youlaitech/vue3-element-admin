@@ -1,4 +1,4 @@
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 
 import AuthAPI from "@/api/auth";
 import UserAPI from "@/api/system/user";
@@ -8,7 +8,7 @@ import type { UserInfo } from "@/api/system/user";
 import { AuthStorage, authSessionRevision } from "@/utils/auth";
 import { usePermissionStoreHook } from "@/stores/permission";
 import { useDictStoreHook } from "@/stores/dict";
-import { useTagsViewStore } from "@/stores";
+import { useTagsViewStore } from "@/stores/tags-view";
 import router from "@/router";
 
 // 会话失效已处理，登录成功后复位
@@ -183,6 +183,26 @@ export const useUserStore = defineStore("user", () => {
     AuthStorage.setTokens(accessToken, newRefreshToken, AuthStorage.getRememberMe(), true);
   }
 
+  let pendingPermissionRefresh: Promise<void> | null = null;
+
+  /**
+   * 刷新权限：重新拉取用户信息并重建动态路由
+   */
+  async function refreshPermissions(): Promise<void> {
+    if (pendingPermissionRefresh) return pendingPermissionRefresh;
+
+    pendingPermissionRefresh = (async () => {
+      try {
+        await fetchUserInfo();
+        await usePermissionStoreHook().reloadRoutes();
+      } finally {
+        pendingPermissionRefresh = null;
+      }
+    })();
+
+    return pendingPermissionRefresh;
+  }
+
   return {
     userInfo,
     rememberMe,
@@ -191,6 +211,7 @@ export const useUserStore = defineStore("user", () => {
     loginByQrCode,
     logout,
     fetchUserInfo,
+    refreshPermissions,
     resetAllState,
     resetUserState,
     isSessionExpired: () => sessionExpired,

@@ -1,4 +1,5 @@
-import type { CellValue, Worksheet } from "exceljs";
+import { downloadFile } from "@/utils/download";
+import type { CellValue, Column, Worksheet } from "exceljs";
 
 /**
  * 导入接口返回的有效行、无效行及错误摘要
@@ -62,4 +63,36 @@ export function parseWorksheetRows(worksheet: Worksheet): Record<string, CellVal
     if (Object.keys(data).length) rows.push(data);
   });
   return rows;
+}
+
+/** 仅在用户实际导入或导出时加载 ExcelJS。 */
+async function createWorkbook() {
+  const { Workbook } = await import("exceljs");
+  return new Workbook();
+}
+
+/** 按工作表顺序取首张表，删除过工作表的文件可能没有编号为 1 的表。 */
+export async function readWorkbookRows(file: File) {
+  const workbook = await createWorkbook();
+  await workbook.xlsx.load(await file.arrayBuffer());
+  const worksheet = workbook.worksheets[0];
+  if (!worksheet) throw new Error("工作簿没有工作表");
+  const rows = parseWorksheetRows(worksheet);
+  if (!rows.length) throw new Error("未解析到数据");
+  return rows;
+}
+
+/** 按传入的列顺序生成单工作表文件。 */
+export async function downloadWorkbook(
+  fileName: string,
+  sheetName: string,
+  columns: Partial<Column>[],
+  rows: object[],
+): Promise<void> {
+  const workbook = await createWorkbook();
+  const worksheet = workbook.addWorksheet(sheetName);
+  worksheet.columns = columns;
+  worksheet.addRows(rows);
+  const data = await workbook.xlsx.writeBuffer();
+  downloadFile({ data }, /\.xlsx$/i.test(fileName) ? fileName : fileName + ".xlsx");
 }

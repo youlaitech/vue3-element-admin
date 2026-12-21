@@ -101,7 +101,7 @@ const tableConfig: CrudTableConfig<UserQuery, UserItem> = {
   exportFile: UserAPI.export,
   importTemplate: UserAPI.downloadTemplate,
   toolbarActions: ["create", "delete", "import", "export"],
-  tableTools: ["refresh", "columns", "search"],
+  tableTools: ["refresh", "search"],
   columns: [
     { type: "selection", width: 50 },
     { prop: "id", label: "编号", show: false },

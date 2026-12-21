@@ -5,11 +5,16 @@
       class="layout-sidebar"
       :class="{ 'is-collapsed': !isSidebarOpen }"
     >
-      <div :class="{ 'has-logo': showLogo }" class="layout-sidebar__inner">
+      <div class="layout-sidebar__inner">
         <LayoutLogo v-if="showLogo" :collapse="!isSidebarOpen" />
         <el-scrollbar>
           <LayoutSidebar :data="routes" base-path="" />
         </el-scrollbar>
+        <PromotionCard
+          v-if="IS_DEMO_SITE && !appStore.contentFullscreen"
+          :collapsed="!isSidebarOpen"
+          @expand="appStore.openSidebar"
+        />
       </div>
     </div>
 
@@ -30,6 +35,8 @@
 <script setup lang="ts">
 import { useLayout } from "../composables/useLayout";
 import { useAppStore } from "@/stores";
+import { IS_DEMO_SITE } from "@/constants";
+import PromotionCard from "@/components/PromotionCard/index.vue";
 import BaseLayout from "../BaseLayout.vue";
 import LayoutLogo from "../components/LayoutLogo.vue";
 import LayoutNavbar from "../components/LayoutNavbar.vue";
@@ -60,15 +67,20 @@ const appStore = useAppStore();
 
   &__inner {
     position: relative;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     background-color: var(--menu-background);
     border-right: 1px solid var(--card-border);
     transition: width 0.28s;
 
-    &.has-logo {
-      .el-scrollbar {
-        height: calc(100vh - $navbar-height);
-      }
+    .layout-logo {
+      flex-shrink: 0;
+    }
+
+    .el-scrollbar {
+      flex: 1;
+      min-height: 0;
     }
 
     :deep(.el-menu) {

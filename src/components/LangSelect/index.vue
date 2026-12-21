@@ -1,6 +1,6 @@
 <template>
   <el-dropdown trigger="click" @command="handleLanguageChange">
-    <div class="i-svg:language" :class="size" />
+    <div class="i-svg:language" :class="size" :aria-label="t('login.languageToggle')" />
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item

@@ -1,50 +1,35 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-filter page-filter--actions">
-        <el-form ref="queryFormRef" :model="params" :inline="true" label-width="auto">
-          <el-form-item prop="keywords" label="关键字">
-            <el-input
-              v-model="params.keywords"
-              placeholder="IP/操作人"
-              clearable
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
+    <SearchForm ref="searchFormRef" :model="params" @search="handleQuery" @reset="handleResetQuery">
+      <el-form-item prop="keywords">
+        <el-input
+          v-model="params.keywords"
+          placeholder="IP/操作人"
+          clearable
+          :prefix-icon="Search"
+          aria-label="关键字"
+        />
+      </el-form-item>
 
-          <el-form-item prop="createTime" label="操作时间">
-            <el-date-picker
-              v-model="params.createTime"
-              class="w-field-lg"
-              :editable="false"
-              type="daterange"
-              range-separator="~"
-              start-placeholder="开始时间"
-              end-placeholder="截止时间"
-              value-format="YYYY-MM-DD"
-            />
-          </el-form-item>
-
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">搜索</el-button>
-            <el-button @click="handleResetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-
-        <div class="page-filter__actions">
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="fetchData">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+      <el-form-item prop="createTime" label="操作时间">
+        <el-date-picker
+          v-model="params.createTime"
+          class="w-field-lg"
+          :editable="false"
+          type="daterange"
+          range-separator="~"
+          start-placeholder="开始时间"
+          end-placeholder="截止时间"
+          value-format="YYYY-MM-DD"
+        />
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar
+        :loading="loading"
+        @refresh="fetchData"
+        @toggle-fullscreen="toggleFullscreen"
+      ></TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           v-loading="loading"
@@ -89,12 +74,12 @@
         </el-table>
       </div>
 
-      <pagination
+      <Pagination
         v-if="total > 0"
-        v-model:total="total"
-        v-model:page="params.pageNum"
-        v-model:limit="params.pageSize"
-        @pagination="fetchData"
+        v-model:current-page="params.pageNum"
+        v-model:page-size="params.pageSize"
+        :total="total"
+        @change="fetchData"
       />
     </el-card>
 
@@ -137,9 +122,11 @@
 </template>
 
 <script setup lang="ts">
-import { FullScreen, Refresh } from "@element-plus/icons-vue";
+import SearchForm from "@/components/SearchForm/index.vue";
+import TableToolbar from "@/components/TableToolbar/index.vue";
+import { Search } from "@element-plus/icons-vue";
 import { useFullscreen } from "@vueuse/core";
-import type { FormInstance, TagProps } from "element-plus";
+import type { TagProps } from "element-plus";
 
 import LogAPI from "@/api/system/log";
 import type { LogItem, LogQuery } from "@/api/system/log";
@@ -153,7 +140,7 @@ defineOptions({
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
-const queryFormRef = ref<FormInstance>();
+const searchFormRef = ref<InstanceType<typeof SearchForm>>();
 
 // 日志状态：1=成功，0=失败
 const LOG_STATUS_SUCCESS = 1;
@@ -169,7 +156,7 @@ const { loading, list, total, params, fetchData, handleQuery, handleResetQuery }
     createTime: undefined,
   },
   request: LogAPI.getPage,
-  onBeforeReset: () => queryFormRef.value?.resetFields(),
+  onBeforeReset: () => searchFormRef.value?.resetFields(),
 });
 
 const detailVisible = ref(false);
@@ -209,23 +196,5 @@ onMounted(() => {
 <style lang="scss" scoped>
 .log-detail__content {
   white-space: pre-wrap;
-}
-
-.page-filter--actions {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-
-  .el-form {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.page-filter__actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: 8px;
-  align-items: center;
 }
 </style>

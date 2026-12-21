@@ -1,48 +1,45 @@
 <template>
-  <el-scrollbar>
-    <div :class="{ 'is-hidden': hidden }" class="pagination-container">
+  <el-scrollbar v-if="!compact">
+    <div class="pagination">
       <el-pagination
         v-model:current-page="currentPage"
         v-model:page-size="pageSize"
-        :background="background"
-        :layout="layout"
-        :page-sizes="pageSizes"
+        background
+        layout="total, sizes, prev, pager, next, jumper"
+        :page-sizes="[10, 20, 50, 100]"
         :total="total"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
       />
     </div>
   </el-scrollbar>
+  <el-pagination
+    v-else
+    v-model:current-page="currentPage"
+    v-model:page-size="pageSize"
+    background
+    layout="prev, pager, next"
+    :pager-count="5"
+    size="small"
+    :total="total"
+    @size-change="handleSizeChange"
+    @current-change="handleCurrentChange"
+  />
 </template>
 
 <script setup lang="ts">
-interface Props {
-  /** 数据总条数 */
-  total?: number;
-  /** 每页条数选项，默认 [10, 20, 50, 100] */
-  pageSizes?: number[];
-  /** 分页布局，控制显示哪些子组件及其顺序 */
-  layout?: string;
-  /** 是否为分页按钮添加背景色 */
-  background?: boolean;
-  /** 是否隐藏整个分页条 */
-  hidden?: boolean;
-}
+const props = withDefaults(
+  defineProps<{
+    total?: number;
+    /** 紧凑模式：侧栏列表只保留上一页、页码、下一页 */
+    compact?: boolean;
+  }>(),
+  { total: 0, compact: false },
+);
+const emit = defineEmits<{ change: [] }>();
 
-const props = withDefaults(defineProps<Props>(), {
-  total: 0,
-  pageSizes: () => [10, 20, 50, 100],
-  layout: "total, sizes, prev, pager, next, jumper",
-  background: true,
-  hidden: false,
-});
-
-const emit = defineEmits<{
-  pagination: [];
-}>();
-
-const currentPage = defineModel<number>("page", { default: 1 });
-const pageSize = defineModel<number>("limit", { default: 10 });
+const currentPage = defineModel<number>("currentPage", { default: 1 });
+const pageSize = defineModel<number>("pageSize", { default: 10 });
 
 // 数据总量变化后，若当前页超出最后一页，则回退到最后一页
 watch(
@@ -51,29 +48,36 @@ watch(
     const lastPage = Math.ceil(newVal / pageSize.value);
     if (newVal > 0 && currentPage.value > lastPage) {
       currentPage.value = lastPage;
-      emit("pagination");
+      emit("change");
     }
   },
 );
+
+let sizeChanging = false;
 
 /**
  * 切换每页条数时回到第一页，并触发分页请求
  */
 function handleSizeChange() {
+  sizeChanging = true;
   currentPage.value = 1;
-  emit("pagination");
+  emit("change");
+  void nextTick(() => {
+    sizeChanging = false;
+  });
 }
 
 /**
- * 切换页码时触发分页请求
+ * 切换页码时触发分页请求；每页条数变化夹紧当前页产生的事件不重复请求
  */
 function handleCurrentChange() {
-  emit("pagination");
+  if (sizeChanging) return;
+  emit("change");
 }
 </script>
 
 <style lang="scss" scoped>
-.pagination-container {
+.pagination {
   display: flex;
   padding-top: 14px;
 
@@ -81,9 +85,5 @@ function handleCurrentChange() {
   .el-pagination {
     margin-left: auto;
   }
-}
-
-.pagination-container.is-hidden {
-  display: none;
 }
 </style>

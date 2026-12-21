@@ -163,7 +163,7 @@ const xGridOpt = reactive<VxeGridProps<RowMeta>>({
         titlePrefix: {
           useHTML: true,
           content:
-            '点击链接 <a class="link" href="https://vxetable.cn" target="_blank">vxe-table官网</a>',
+            '点击链接 <a class="link" href="https://vxetable.cn" target="_blank" rel="noopener noreferrer">vxe-table官网</a>',
           icon: "vxe-icon-question-circle-fill",
         },
         // 项渲染器配置项

@@ -1,55 +1,53 @@
 <template>
   <div class="page-container">
-    <el-card ref="tableWrapperRef" class="page-content" shadow="never">
-      <div class="page-filter">
-        <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-          <el-form-item label="关键字" prop="keywords">
-            <el-input
-              v-model="queryParams.keywords"
-              placeholder="菜单名称"
-              clearable
-              @keyup.enter="handleQuery"
-            />
-          </el-form-item>
+    <SearchForm
+      ref="searchFormRef"
+      :model="queryParams"
+      @search="handleQuery"
+      @reset="handleResetQuery"
+    >
+      <el-form-item prop="keywords">
+        <el-input
+          v-model="queryParams.keywords"
+          placeholder="搜索菜单名称"
+          aria-label="搜索菜单名称"
+          :prefix-icon="Search"
+          clearable
+        />
+      </el-form-item>
+    </SearchForm>
+    <el-card ref="tableWrapperRef" class="page-content page-content--flush" shadow="never">
+      <TableToolbar
+        :loading="listLoading"
+        @refresh="handleQuery"
+        @toggle-fullscreen="toggleFullscreen"
+      >
+        <el-button
+          v-hasPerm="['sys:menu:create']"
+          :icon="Plus"
+          type="primary"
+          @click="openDialog()"
+        >
+          新增菜单
+        </el-button>
 
-          <el-form-item>
-            <el-button type="primary" @click="handleQuery">搜索</el-button>
-            <el-button @click="handleResetQuery">重置</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
-
-      <div class="page-toolbar">
-        <div class="page-toolbar__left">
-          <el-button v-hasPerm="['sys:menu:create']" type="primary" @click="openDialog()">
-            新增菜单
-          </el-button>
-        </div>
-        <div class="page-toolbar__right">
+        <template #actions>
           <el-tooltip :content="expandAll ? '折叠全部' : '展开全部'" placement="top">
-            <el-button class="page-icon-btn" @click="toggleExpandAll">
+            <el-button
+              class="icon-btn"
+              :aria-label="expandAll ? '折叠全部' : '展开全部'"
+              @click="toggleExpandAll"
+            >
               <span v-if="expandAll" class="i-svg:checkbox-indeterminate" />
               <span v-else class="i-svg:add-box" />
             </el-button>
           </el-tooltip>
-          <el-divider class="page-toolbar__divider" direction="vertical" />
-          <el-tooltip content="刷新" placement="top">
-            <el-button class="page-icon-btn" @click="handleQuery">
-              <el-icon><Refresh /></el-icon>
-            </el-button>
-          </el-tooltip>
-          <el-tooltip content="全屏" placement="top">
-            <el-button class="page-icon-btn" @click="toggleFullscreen">
-              <el-icon><FullScreen /></el-icon>
-            </el-button>
-          </el-tooltip>
-        </div>
-      </div>
-
+        </template>
+      </TableToolbar>
       <div class="page-table-wrapper">
         <el-table
           ref="tableRef"
-          v-loading="listLoading"
+          v-loading="listLoading || dialogLoading"
           class="page-table"
           border
           row-key="id"
@@ -127,11 +125,11 @@
           <el-table-column
             label="权限标识"
             align="center"
-            width="200"
+            width="170"
             show-overflow-tooltip
             prop="perm"
           />
-          <el-table-column v-if="showMenuScope" label="范围" align="center" width="100">
+          <el-table-column v-if="showMenuScope" label="范围" align="center" width="80">
             <template #default="scope">
               <el-tag v-if="scope.row.scope === MenuScopeEnum.PLATFORM" type="danger">平台</el-tag>
               <el-tag v-else type="success">业务</el-tag>
@@ -144,8 +142,8 @@
               <el-tag v-else type="info">隐藏</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="排序" align="center" width="80" prop="sort" />
-          <el-table-column fixed="right" align="center" label="操作" width="220">
+          <el-table-column label="排序" align="center" width="64" prop="sort" />
+          <el-table-column fixed="right" align="center" label="操作" width="194">
             <template #default="scope">
               <el-button
                 v-if="
@@ -189,6 +187,9 @@
       v-model="dialogState.visible"
       :title="dialogState.title"
       size="min(90vw, 600px)"
+      :close-on-click-modal="!saving"
+      :close-on-press-escape="!saving"
+      :show-close="!saving"
       @close="resetForm"
     >
       <el-form
@@ -500,8 +501,8 @@
 
       <template #footer>
         <div class="dialog-footer">
+          <el-button :disabled="saving" @click="closeDialog">取消</el-button>
           <el-button type="primary" :loading="saving" @click="handleSubmit">确定</el-button>
-          <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-drawer>
@@ -517,13 +518,15 @@ import {
   DeleteFilled,
   Document,
   FolderOpened,
-  FullScreen,
   Key,
   Link,
+  Plus,
   Position,
   QuestionFilled,
-  Refresh,
+  Search,
 } from "@element-plus/icons-vue";
+import SearchForm from "@/components/SearchForm/index.vue";
+import TableToolbar from "@/components/TableToolbar/index.vue";
 import { resolveEpIcon } from "@/utils/ep-icons";
 
 import MenuAPI from "@/api/system/menu";
@@ -552,6 +555,7 @@ import {
   resolveSiblingPermModule,
   toMenuOptions,
 } from "./utils/menu-tree";
+import { buildMenuPayload } from "./utils/menu-form";
 import { useMenuAiFill } from "./composables/useMenuAiFill";
 
 defineOptions({
@@ -583,13 +587,23 @@ const MENU_TYPE_OPTIONS: MenuTypeOption[] = [
 const tableWrapperRef = ref<HTMLElement | null>(null);
 const { toggle: toggleFullscreen } = useFullscreen(tableWrapperRef);
 
-const queryFormRef = ref<FormInstance>();
+const searchFormRef = ref<InstanceType<typeof SearchForm>>();
 const menuFormRef = ref<FormInstance>();
 
 const listLoading = ref(false);
 const saving = ref(false);
 const deletingId = ref<string | null>(null);
 let listSequence = 0;
+let dialogSequence = 0;
+const dialogLoading = ref(false);
+
+function invalidateDialog(): void {
+  dialogSequence++;
+  dialogLoading.value = false;
+}
+
+onDeactivated(invalidateDialog);
+onBeforeUnmount(invalidateDialog);
 const list = ref<MenuItem[]>([]);
 const tableRef = ref<TableInstance>();
 // 是否展开全部菜单层级，默认折叠只显示顶级菜单
@@ -903,7 +917,7 @@ function handleQuery(): Promise<void> {
  * 重置搜索表单后重新查询
  */
 function handleResetQuery(): Promise<void> {
-  queryFormRef.value?.resetFields();
+  searchFormRef.value?.resetFields();
   return fetchData();
 }
 
@@ -997,6 +1011,7 @@ function assignFormData(data: MenuForm): void {
  * 重置表单数据和验证状态
  */
 function resetForm(): void {
+  invalidateDialog();
   menuFormRef.value?.resetFields();
   menuFormRef.value?.clearValidate();
   assignFormData({ ...initialFormData });
@@ -1009,31 +1024,39 @@ function resetForm(): void {
  * @param menuId 编辑时的菜单 ID
  */
 async function openDialog(parentId?: string, menuId?: string): Promise<void> {
-  // 拉全量菜单：上级选项与排序推算都要用完整数据，避免被搜索条件过滤
-  const [allMenus, menuForm] = await Promise.all([
-    MenuAPI.getList({}),
-    menuId ? MenuAPI.getFormData(menuId) : Promise.resolve(null),
-  ]);
-  parentMenuTree.value = allMenus;
+  if (saving.value) return;
+  const sequence = ++dialogSequence;
+  dialogLoading.value = true;
+  try {
+    // 拉全量菜单：上级选项与排序推算都要用完整数据，避免被搜索条件过滤
+    const [allMenus, menuForm] = await Promise.all([
+      MenuAPI.getList({}),
+      menuId ? MenuAPI.getFormData(menuId) : Promise.resolve(null),
+    ]);
+    if (sequence !== dialogSequence) return;
+    parentMenuTree.value = allMenus;
 
-  dialogState.visible = true;
-  if (menuForm) {
-    dialogState.title = "编辑菜单";
-    assignFormData(menuForm);
-    return;
+    dialogState.visible = true;
+    if (menuForm) {
+      dialogState.title = "编辑菜单";
+      assignFormData(menuForm);
+      return;
+    }
+
+    dialogState.title = "新增菜单";
+    const nextParentId = parentId?.toString() ?? "0";
+    const parent = findMenuById(allMenus, nextParentId);
+    assignFormData({
+      ...initialFormData,
+      parentId: nextParentId,
+      sort: resolveNextSort(allMenus, nextParentId),
+      // 页面下只能新增按钮权限
+      type: parent?.type === MenuTypeEnum.MENU ? MenuTypeEnum.BUTTON : MenuTypeEnum.MENU,
+    });
+    siblingPermModule.value = resolveSiblingPermModule(allMenus, nextParentId);
+  } finally {
+    if (sequence === dialogSequence) dialogLoading.value = false;
   }
-
-  dialogState.title = "新增菜单";
-  const nextParentId = parentId?.toString() ?? "0";
-  const parent = findMenuById(allMenus, nextParentId);
-  assignFormData({
-    ...initialFormData,
-    parentId: nextParentId,
-    sort: resolveNextSort(allMenus, nextParentId),
-    // 页面下只能新增按钮权限
-    type: parent?.type === MenuTypeEnum.MENU ? MenuTypeEnum.BUTTON : MenuTypeEnum.MENU,
-  });
-  siblingPermModule.value = resolveSiblingPermModule(allMenus, nextParentId);
 }
 
 /**
@@ -1087,7 +1110,7 @@ function toggleComponentManual(): void {
 }
 
 /**
- * 手动输入的页面路径失焦后统一格式：去掉开头的斜杠与 .vue 后缀
+ * 手动输入的目录路径补齐 index，确保切回列表时能匹配选项
  */
 function handleComponentBlur(): void {
   if (!formData.component) return;
@@ -1103,96 +1126,24 @@ function handleKeepAliveChange(): void {
 }
 
 /**
- * 按菜单类型清理无关字段
- */
-function normalizeMenuPayload(): MenuForm {
-  const payload: MenuForm = {
-    ...formData,
-    name: formData.name?.trim(),
-    routeName: formData.routeName?.trim() || undefined,
-    routePath: formData.routePath?.trim() || undefined,
-    component: formData.component ? normalizeViewPath(formData.component) : undefined,
-    externalUrl: formData.externalUrl?.trim() || undefined,
-    redirect: formData.redirect?.trim() || undefined,
-    params: formData.params?.filter((item) => item.key && item.value) ?? [],
-    // 后端按 前缀:动作 拼接，去掉末尾冒号避免出现 sys:user::list
-    buttonPermPrefix: formData.buttonPermPrefix?.trim().replace(/:+$/, "") || undefined,
-  };
-
-  if (isCatalog.value) {
-    payload.routeName = undefined;
-    payload.component = undefined;
-    payload.externalUrl = undefined;
-    payload.perm = undefined;
-    payload.keepAlive = undefined;
-    payload.params = [];
-  }
-
-  if (isPage.value) {
-    payload.externalUrl = undefined;
-    payload.redirect = undefined;
-    payload.perm = undefined;
-  }
-
-  if (isExternal.value) {
-    payload.perm = undefined;
-    payload.redirect = undefined;
-    payload.params = [];
-
-    if (!isEmbeddedExternal.value) {
-      // 新标签页：不需要路由名称、路径、缓存
-      payload.routeName = undefined;
-      payload.routePath = undefined;
-      payload.component = undefined;
-      payload.keepAlive = undefined;
-    }
-  }
-
-  if (isButton.value) {
-    payload.routeName = undefined;
-    payload.routePath = undefined;
-    payload.component = undefined;
-    payload.externalUrl = undefined;
-    payload.redirect = undefined;
-    payload.icon = undefined;
-    payload.keepAlive = undefined;
-    payload.params = [];
-  }
-
-  // 按钮权限仅页面类型可选，其他类型不带
-  if (!isPage.value) {
-    payload.generateCrudButtons = undefined;
-    payload.buttonPermPrefix = undefined;
-  }
-
-  // 路由名称用于程序内部定位页面，留空时按访问地址生成；关闭缓存时不下发
-  if (payload.keepAlive && isStatusEnabled(payload.keepAlive)) {
-    payload.routeName = payload.routeName || derivedRouteName.value;
-  } else {
-    payload.routeName = undefined;
-  }
-
-  return payload;
-}
-
-/**
  * 校验并提交菜单表单
  */
 async function handleSubmit(): Promise<void> {
   if (saving.value) return;
-  const valid = await menuFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
-
-  const menuId = formData.id;
-  const selfMenu = findMenuById(parentMenuTree.value, menuId);
-  if (isMenuInSubtree(selfMenu, formData.parentId)) {
-    ElMessage.error("上级菜单不能是自身或其下级");
-    return;
-  }
-
-  const payload = normalizeMenuPayload();
+  const sequence = dialogSequence;
   saving.value = true;
   try {
+    const valid = await menuFormRef.value?.validate().catch(() => false);
+    if (!valid || sequence !== dialogSequence) return;
+
+    const menuId = formData.id;
+    const selfMenu = findMenuById(parentMenuTree.value, menuId);
+    if (isMenuInSubtree(selfMenu, formData.parentId)) {
+      ElMessage.error("上级菜单不能是自身或其下级");
+      return;
+    }
+
+    const payload = buildMenuPayload(formData, derivedRouteName.value);
     if (menuId) {
       await MenuAPI.update(menuId, payload);
       ElMessage.success("修改成功");
@@ -1200,7 +1151,7 @@ async function handleSubmit(): Promise<void> {
       await MenuAPI.create(payload);
       ElMessage.success("新增成功");
     }
-    closeDialog();
+    if (sequence === dialogSequence) closeDialog();
     await Promise.all([fetchData(), refreshUserRoutes()]);
   } finally {
     saving.value = false;
@@ -1252,11 +1203,10 @@ async function refreshUserRoutes(): Promise<void> {
 }
 
 /**
- * 关闭弹窗并重置表单
+ * 表单在弹窗 close 事件中统一重置
  */
 function closeDialog(): void {
   dialogState.visible = false;
-  resetForm();
 }
 
 onMounted(() => {

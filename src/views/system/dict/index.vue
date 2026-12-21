@@ -15,12 +15,7 @@
                 <el-icon><Search /></el-icon>
               </template>
             </el-input>
-            <el-button
-              v-hasPerm="['sys:dict:create']"
-              type="primary"
-              plain
-              @click="handleCreateClick()"
-            >
+            <el-button v-hasPerm="['sys:dict:create']" type="primary" plain @click="handleCreate()">
               <el-icon><Plus /></el-icon>
               新增
             </el-button>
@@ -32,7 +27,7 @@
               :key="row.id"
               class="aside-list__item"
               :class="{ 'is-active': row.dictCode === currentType?.dictCode }"
-              @click="handleTypeClick(row)"
+              @click="handleSelectType(row)"
             >
               <div class="aside-list__info">
                 <span class="aside-list__label" :title="row.name">
@@ -49,7 +44,7 @@
                   v-hasPerm="['sys:dict:update']"
                   link
                   class="is-edit"
-                  @click.stop="handleEditClick(row.id)"
+                  @click.stop="handleEdit(row.id)"
                 >
                   <el-icon><Edit /></el-icon>
                 </el-button>
@@ -71,16 +66,14 @@
             />
           </el-scrollbar>
 
-          <div class="dict-page__footer">
-            <span class="dict-page__footer-total">共 {{ total }} 个</span>
-            <el-pagination
+          <div class="aside-list__footer">
+            <span class="aside-list__total">共 {{ total }} 个</span>
+            <Pagination
               v-model:current-page="params.pageNum"
-              :page-size="params.pageSize"
+              v-model:page-size="params.pageSize"
+              compact
               :total="total"
-              layout="prev, pager, next"
-              size="small"
-              background
-              @current-change="fetchData()"
+              @change="fetchData()"
             />
           </div>
         </div>
@@ -139,8 +132,8 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">确 定</el-button>
-          <el-button @click="closeDialog">取 消</el-button>
+          <el-button type="primary" :loading="isSaving" @click="handleSubmit">确定</el-button>
+          <el-button @click="closeDialog">取消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -211,7 +204,7 @@ const handleSearchInput = useDebounceFn(handleQuery, 300);
  *
  * @param row 字典类型行
  */
-function handleTypeClick(row: DictTypeItem): void {
+function handleSelectType(row: DictTypeItem): void {
   if (row.dictCode === currentType.value?.dictCode) return;
   currentType.value = row;
 }
@@ -262,7 +255,7 @@ function closeDialog(): void {
 /**
  * 打开新增字典弹窗
  */
-function handleCreateClick(): void {
+function handleCreate(): void {
   resetForm();
   dialogState.title = "新增字典";
   openDialog();
@@ -273,7 +266,7 @@ function handleCreateClick(): void {
  *
  * @param id 字典 ID
  */
-async function handleEditClick(id?: string): Promise<void> {
+async function handleEdit(id?: string): Promise<void> {
   if (!id) return;
   resetForm();
   dialogState.title = "修改字典";
@@ -282,15 +275,19 @@ async function handleEditClick(id?: string): Promise<void> {
   openDialog();
 }
 
+const isSaving = ref(false);
+
 /**
  * 校验并提交字典表单
  */
 async function handleSubmit(): Promise<void> {
-  const valid = await dictFormRef.value?.validate().catch(() => false);
-  if (!valid) return;
+  if (isSaving.value) return;
 
-  loading.value = true;
+  isSaving.value = true;
   try {
+    const valid = await dictFormRef.value?.validate().catch(() => false);
+    if (!valid) return;
+
     const id = formData.id;
     if (id) {
       await DictAPI.update(id, formData);
@@ -302,7 +299,7 @@ async function handleSubmit(): Promise<void> {
     closeDialog();
     void fetchData(formData.dictCode);
   } finally {
-    loading.value = false;
+    isSaving.value = false;
   }
 }
 
@@ -343,18 +340,5 @@ onMounted(() => {
 <style lang="scss" scoped>
 .dict-page {
   --page-aside-width: 320px;
-
-  &__footer {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 8px;
-  }
-
-  &__footer-total {
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-  }
 }
 </style>

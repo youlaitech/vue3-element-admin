@@ -18,12 +18,17 @@ html {
 
 body {
   margin: 0;
-  font-family:
-    Inter, system-ui, "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei",
-    Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 ::-webkit-scrollbar {

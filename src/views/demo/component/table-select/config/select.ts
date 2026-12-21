@@ -1,7 +1,8 @@
+import type { UserItem } from "@/api/system/user";
 import UserAPI from "@/api/system/user";
-import type { ISelectConfig } from "@/components/TableSelect/index.vue";
+import type { ISelectConfig, SelectQuery } from "@/components/TableSelect/index.vue";
 
-const selectConfig: ISelectConfig = {
+const selectConfig: ISelectConfig<SelectQuery, UserItem> = {
   pk: "id",
   width: "70%",
   placeholder: "请选择用户",
@@ -68,7 +69,7 @@ const selectConfig: ISelectConfig = {
     {
       type: "date-picker",
       label: "创建时间",
-      prop: "createAt",
+      prop: "createTime",
       attrs: {
         type: "daterange",
         "range-separator": "~",
@@ -81,19 +82,18 @@ const selectConfig: ISelectConfig = {
       },
     },
   ],
-  /**
-   * 列表数据查询（时间区间字段拆分为起止时间）
-   */
-  indexAction(params) {
-    if ("createAt" in params) {
-      const createAt = params.createAt as string[];
-      if (createAt?.length > 1) {
-        params.startTime = createAt[0];
-        params.endTime = createAt[1];
-      }
-      delete params.createAt;
-    }
-    return UserAPI.getPage(params);
+  indexAction({ pageNum, pageSize, keywords, deptId, status, createTime }) {
+    return UserAPI.getPage({
+      pageNum,
+      pageSize,
+      keywords: typeof keywords === "string" ? keywords.trim() : undefined,
+      deptId: deptId == null || deptId === "" ? undefined : String(deptId),
+      status: typeof status === "number" ? status : undefined,
+      createTime:
+        Array.isArray(createTime) && createTime.length === 2
+          ? [String(createTime[0]), String(createTime[1])]
+          : undefined,
+    });
   },
   tableColumns: [
     { type: "selection", width: 50, align: "center" },

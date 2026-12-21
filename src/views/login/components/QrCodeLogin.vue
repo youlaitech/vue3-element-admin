@@ -185,15 +185,15 @@ onBeforeUnmount(stopPolling);
 
   &__title {
     margin: 0 0 4px;
-    font-size: 34px;
-    font-weight: 750;
+    font-size: 28px;
+    font-weight: 650;
     color: var(--el-text-color-primary);
   }
 
   &__desc {
     margin: 8px 0 24px;
     font-size: 14px;
-    color: var(--el-text-color-placeholder);
+    color: var(--el-text-color-regular);
   }
 
   &__board {
@@ -225,7 +225,7 @@ onBeforeUnmount(stopPolling);
     padding: 16px;
     font-size: 13px;
     color: var(--el-text-color-regular);
-    background: rgb(255 255 255 / 90%);
+    background: color-mix(in srgb, var(--el-bg-color) 92%, transparent);
     backdrop-filter: blur(2px);
 
     &--info {
@@ -241,7 +241,7 @@ onBeforeUnmount(stopPolling);
 
   &__mask-hint {
     font-size: 12px;
-    color: var(--el-text-color-placeholder);
+    color: var(--el-text-color-regular);
   }
 
   &__footer {

@@ -554,8 +554,8 @@ useContextMenuManager();
   align-items: center;
   width: 100%;
   height: $tags-view-height;
-  padding: 0 16px;
-  background-color: var(--content-bg);
+  padding: 0 10px;
+  background-color: var(--tabs-bg);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -702,7 +702,7 @@ useContextMenuManager();
 
     &:hover {
       color: var(--el-text-color-primary);
-      background: var(--el-fill-color-lighter);
+      background: var(--el-fill-color-light);
       border-color: transparent;
       border-radius: 4px 4px 0 0;
     }
@@ -721,27 +721,27 @@ useContextMenuManager();
 
 .layout-tabs--card {
   .layout-tabs__list {
-    gap: 8px;
+    gap: 4px;
   }
 
   .layout-tabs__item {
     height: 28px;
     padding: 0 10px;
-    color: var(--el-text-color-secondary);
-    background: transparent;
-    border-color: transparent;
-    border-radius: 4px;
+    color: var(--el-text-color-regular);
+    background: var(--content-bg);
+    border-color: var(--border-color);
+    border-radius: var(--radius-control);
 
     &:hover {
       color: var(--el-text-color-primary);
-      background: var(--el-fill-color-lighter);
-      border-color: transparent;
+      background: var(--el-fill-color-light);
+      border-color: var(--el-color-primary-light-7);
     }
 
     &.is-active {
       color: var(--el-color-primary);
       background: var(--el-color-primary-light-9);
-      border-color: var(--el-color-primary-light-6);
+      border-color: var(--el-color-primary-light-8);
     }
   }
 }
@@ -758,8 +758,8 @@ useContextMenuManager();
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: var(--toolbar-button-size);
+    height: var(--toolbar-button-size);
     padding: 0;
     font: inherit;
     color: var(--el-text-color-regular);
@@ -767,7 +767,7 @@ useContextMenuManager();
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     transition:
       color 0.15s ease,
       background-color 0.15s ease;
@@ -823,8 +823,8 @@ useContextMenuManager();
   list-style-type: none;
   background: var(--el-bg-color-overlay);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 10px;
-  box-shadow: var(--el-box-shadow);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-overlay);
 
   li {
     display: flex;
@@ -833,7 +833,7 @@ useContextMenuManager();
     padding: 7px 10px;
     margin: 1px 0;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
     transition: background-color 0.15s ease;
 
     &:hover {

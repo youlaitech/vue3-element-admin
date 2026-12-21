@@ -3,6 +3,9 @@
  */
 export const APP_PREFIX = "vea";
 
+/** 演示账号和社区推广仅在开发环境及官方演示站显示。 */
+export const IS_DEMO_SITE = import.meta.env.DEV || location.hostname === "admin.youlai.tech";
+
 /**
  * 超级管理员角色标识，拥有系统最高权限
  */
@@ -30,6 +33,8 @@ export const STORAGE_KEYS = {
   DICT_CACHE: `${APP_PREFIX}:system:dict_cache`,
 
   // UI
+  PROMOTION_COMPACT: `${APP_PREFIX}:ui:promotion_compact`,
+  PROMOTION_DISMISSALS: `${APP_PREFIX}:ui:promotion_dismissals`,
   SHOW_TAGS_VIEW: `${APP_PREFIX}:ui:show_tags_view`,
   TAGS_VIEW_STYLE: `${APP_PREFIX}:ui:tags_view_style`,
   SHOW_APP_LOGO: `${APP_PREFIX}:ui:show_app_logo`,

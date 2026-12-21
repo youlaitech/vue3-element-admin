@@ -17,7 +17,7 @@
 
 <div align="center">
 
-[![Online Preview](https://img.shields.io/badge/Online%20Preview-2D8CF0?style=for-the-badge&logo=google-chrome&logoColor=white)](https://vue.youlai.tech)
+[![Online Preview](https://img.shields.io/badge/Online%20Preview-2D8CF0?style=for-the-badge&logo=google-chrome&logoColor=white)](https://admin.youlai.tech)
 [![Mobile Preview](https://img.shields.io/badge/Mobile%20Preview-19BE6B?style=for-the-badge&logo=android&logoColor=white)](https://app.youlai.tech)
 [![Documentation](https://img.shields.io/badge/Documentation-8B5CF6?style=for-the-badge&logo=gitbook&logoColor=white)](https://www.youlai.tech/docs/element/introduction.html)
 [![Official Site](https://img.shields.io/badge/Official%20Site-FF9F1C?style=for-the-badge&logo=safari&logoColor=white)](https://www.youlai.tech)
@@ -81,10 +81,16 @@
 
 <table align="center">
   <tr>
-    <td><img alt="APP Preview 1" width="200" src="./public/images/preview/app-01.png"></td>
-    <td><img alt="APP Preview 2" width="200" src="./public/images/preview/app-02.png"></td>
-    <td><img alt="APP Preview 3" width="200" src="./public/images/preview/app-03.png"></td>
-    <td><img alt="APP Preview 4" width="200" src="./public/images/preview/app-04.png"></td>
+    <td><img alt="Mobile dashboard" width="200" src="./public/images/preview/app-01.png"></td>
+    <td><img alt="Sign in" width="200" src="./public/images/preview/app-03.png"></td>
+    <td><img alt="Workspace" width="200" src="./public/images/preview/app-02.png"></td>
+    <td><img alt="Profile" width="200" src="./public/images/preview/app-04.png"></td>
+  </tr>
+  <tr>
+    <td><img alt="Dashboard in dark mode" width="200" src="./public/images/preview/app-07.png"></td>
+    <td><img alt="Login page in dark mode" width="200" src="./public/images/preview/app-08.png"></td>
+    <td><img alt="User management" width="200" src="./public/images/preview/app-05.png"></td>
+    <td><img alt="Theme settings" width="200" src="./public/images/preview/app-06.png"></td>
   </tr>
 </table>
 

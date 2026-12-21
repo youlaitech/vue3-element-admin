@@ -1,4 +1,4 @@
-import { store } from "@/stores";
+import { store } from "@/stores/pinia";
 import DictAPI from "@/api/system/dict";
 import type { DictItemOption } from "@/api/system/dict";
 import { STORAGE_KEYS } from "@/constants";

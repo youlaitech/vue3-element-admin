@@ -8,7 +8,7 @@
     <div class="login-layout">
       <div class="login-brand">
         <div class="login-brand__header">
-          <el-image :src="logo" class="login-brand__logo" />
+          <img :src="logo" alt="" class="login-brand__logo" />
           <div class="login-brand__identity">
             <span class="login-brand__name">{{ appConfig.title }}</span>
             <span class="login-brand__version">v{{ appConfig.version }}</span>
@@ -16,31 +16,21 @@
         </div>
 
         <div class="login-brand__hero">
-          <el-tag class="login-brand__tag" type="primary" effect="plain" round>
-            <span class="login-brand__tag-dot" />
-            Enterprise Ready
-          </el-tag>
           <h1 class="login-brand__title">开箱即用的企业级中后台解决方案</h1>
-          <div class="login-brand__features">
-            <div class="login-brand__feature">
-              <span class="login-brand__feature-mark">
-                <span class="login-brand__feature-icon i-svg:security" />
-              </span>
-              <span class="login-brand__feature-text">安全可靠</span>
-            </div>
-            <div class="login-brand__feature">
-              <span class="login-brand__feature-mark">
-                <el-icon class="login-brand__feature-icon"><Clock /></el-icon>
-              </span>
-              <span class="login-brand__feature-text">高效稳定</span>
-            </div>
-            <div class="login-brand__feature">
-              <span class="login-brand__feature-mark">
-                <span class="login-brand__feature-icon i-svg:flexible" />
-              </span>
-              <span class="login-brand__feature-text">灵活扩展</span>
-            </div>
-          </div>
+          <ul class="login-brand__features">
+            <li>
+              <span class="i-svg:security" aria-hidden="true" />
+              安全可靠
+            </li>
+            <li>
+              <el-icon><Clock /></el-icon>
+              高效稳定
+            </li>
+            <li>
+              <span class="i-svg:flexible" aria-hidden="true" />
+              灵活扩展
+            </li>
+          </ul>
         </div>
       </div>
 
@@ -56,46 +46,48 @@
 
             <div v-else-if="component === 'login'" key="login" class="login-card__form">
               <h2 class="login-card__title">欢迎回来</h2>
-              <p class="login-card__desc">请完成身份验证后进入系统</p>
+              <p class="login-card__desc">登录账号，进入管理工作台</p>
 
               <el-form
                 ref="loginFormRef"
                 :model="loginFormData"
                 :rules="loginRules"
                 size="large"
+                label-position="top"
+                hide-required-asterisk
                 :validate-on-rule-change="false"
+                @submit.prevent="handleLoginSubmit"
               >
-                <el-form-item prop="username">
+                <el-form-item prop="username" label="用户名">
                   <el-input
                     v-model.trim="loginFormData.username"
-                    placeholder="用户名"
+                    placeholder="请输入用户名"
+                    autocomplete="username"
                     :prefix-icon="UserIcon"
-                    @keyup.enter="handleLoginSubmit"
                   />
                 </el-form-item>
 
                 <el-tooltip :visible="isCapsLock" content="大写锁定已开启" placement="top">
-                  <el-form-item prop="password">
+                  <el-form-item prop="password" label="密码">
                     <el-input
                       v-model.trim="loginFormData.password"
-                      placeholder="密码"
+                      placeholder="请输入密码"
+                      autocomplete="current-password"
                       type="password"
                       show-password
                       :prefix-icon="LockIcon"
                       @keyup="checkCapsLock"
-                      @keyup.enter="handleLoginSubmit"
                     />
                   </el-form-item>
                 </el-tooltip>
 
-                <el-form-item prop="captchaCode">
+                <el-form-item prop="captchaCode" label="验证码">
                   <div class="login-card__captcha-row">
                     <el-input
                       ref="captchaInputRef"
                       v-model.trim="loginFormData.captchaCode"
-                      placeholder="验证码"
-                      class="login-card__captcha-input"
-                      @keyup.enter="handleLoginSubmit"
+                      placeholder="请输入验证码"
+                      autocomplete="off"
                     >
                       <template #prefix>
                         <span class="i-svg:security login-card__prefix-icon" />
@@ -105,6 +97,8 @@
                       type="button"
                       class="login-card__captcha"
                       title="点击刷新验证码"
+                      aria-label="刷新验证码"
+                      :disabled="codeLoading"
                       @click="getCaptcha"
                     >
                       <el-icon v-if="codeLoading" class="is-loading" :size="16">
@@ -125,7 +119,9 @@
 
                 <div class="login-card__options">
                   <el-checkbox v-model="loginFormData.rememberMe">记住我</el-checkbox>
-                  <a @click="showForm('resetPwd')">忘记密码？</a>
+                  <button type="button" class="login-card__link" @click="component = 'resetPwd'">
+                    忘记密码？
+                  </button>
                 </div>
 
                 <el-button
@@ -133,27 +129,40 @@
                   type="primary"
                   size="large"
                   class="login-card__submit"
-                  @click="handleLoginSubmit"
+                  native-type="submit"
                 >
                   登录
                 </el-button>
               </el-form>
 
-              <div class="login-card__demo">
-                <div class="login-card__demo-title">
-                  工作流演示账号 · 密码统一 123456，点击直接填入
-                </div>
-                <div class="login-card__demo-list">
-                  <button
-                    v-for="account in demoAccounts"
-                    :key="account.username"
-                    type="button"
-                    class="login-card__demo-chip"
-                    @click="fillDemoAccount(account)"
-                  >
-                    {{ account.label }}
-                  </button>
-                </div>
+              <div v-if="IS_DEMO_SITE" class="login-card__demo">
+                <span>已预填演示账号</span>
+                <el-popover
+                  v-model:visible="demoVisible"
+                  trigger="click"
+                  placement="bottom"
+                  :width="248"
+                  popper-class="login-card__demo-popper"
+                >
+                  <template #reference>
+                    <button type="button" class="login-card__link">切换账号</button>
+                  </template>
+                  <div class="login-card__demo-title">密码统一 123456，点击直接填入</div>
+                  <div class="login-card__demo-list">
+                    <button
+                      v-for="account in demoAccounts"
+                      :key="account.username"
+                      type="button"
+                      class="login-card__demo-chip"
+                      :class="{ 'is-active': loginFormData.username === account.username }"
+                      :aria-pressed="loginFormData.username === account.username"
+                      :title="account.username"
+                      @click="fillDemoAccount(account)"
+                    >
+                      {{ account.label }}
+                    </button>
+                  </div>
+                </el-popover>
               </div>
 
               <div class="login-card__alt">
@@ -175,7 +184,7 @@
               </div>
             </div>
 
-            <ResetPwd
+            <ResetPassword
               v-else
               key="resetPwd"
               class="login-card__form"
@@ -201,7 +210,8 @@ import router from "@/router";
 import { useUserStore } from "@/stores";
 import { AuthStorage } from "@/utils/auth";
 import { appConfig } from "@/settings";
-import ResetPwd from "./components/ResetPwd.vue";
+import { IS_DEMO_SITE } from "@/constants";
+import ResetPassword from "./components/ResetPassword.vue";
 import QrCodeLogin from "./components/QrCodeLogin.vue";
 import logo from "@/assets/images/logo.png";
 
@@ -220,8 +230,8 @@ const UserIcon = markRaw(User);
 const LockIcon = markRaw(Lock);
 
 const loginFormData = ref<LoginRequest>({
-  username: "youlai",
-  password: "123456",
+  username: IS_DEMO_SITE ? "youlai" : "",
+  password: IS_DEMO_SITE ? "123456" : "",
   captchaId: "",
   captchaCode: "",
   rememberMe: AuthStorage.getRememberMe(),
@@ -245,12 +255,16 @@ const demoAccounts = [
   { username: "clerk", label: "行政" },
 ];
 
+// 演示账号弹层显隐
+const demoVisible = ref(false);
+
 /**
  * 填充演示账号
  */
 function fillDemoAccount(account: { username: string }): void {
   loginFormData.value.username = account.username;
   loginFormData.value.password = "123456";
+  demoVisible.value = false;
   // 账号密码已填好，直接把焦点交给验证码，减少一次手动点击
   captchaInputRef.value?.focus();
 }
@@ -258,20 +272,33 @@ function fillDemoAccount(account: { username: string }): void {
 /**
  * 刷新验证码
  */
-function getCaptcha() {
+async function getCaptcha() {
+  if (codeLoading.value) return;
   codeLoading.value = true;
-  void AuthAPI.getCaptcha()
-    .then((d) => {
-      loginFormData.value.captchaId = d.captchaId;
-      captchaBase64.value = d.captchaBase64;
-    })
-    .finally(() => (codeLoading.value = false));
+  loginFormData.value.captchaCode = "";
+  try {
+    const data = await AuthAPI.getCaptcha();
+    loginFormData.value.captchaId = data.captchaId;
+    captchaBase64.value = data.captchaBase64;
+  } catch {
+    // 请求层已提示错误，保留刷新入口，避免使用失效的图片。
+    loginFormData.value.captchaId = "";
+    captchaBase64.value = undefined;
+  } finally {
+    codeLoading.value = false;
+  }
 }
 
 /**
  * 提交登录表单
  */
 async function handleLoginSubmit() {
+  if (loading.value || codeLoading.value) return;
+  if (!loginFormData.value.captchaId) {
+    await getCaptcha();
+    captchaInputRef.value?.focus();
+    return;
+  }
   const valid = await loginFormRef.value?.validate().catch(() => false);
   if (!valid) return;
 
@@ -300,810 +327,453 @@ function checkCapsLock(event: KeyboardEvent) {
 }
 
 /**
- * 切换登录区展示的表单
- */
-function showForm(type: "resetPwd") {
-  component.value = type;
-}
-
-/**
  * 跳转认证中心开始 OIDC 登录
  */
 function startOidcLogin() {
   window.location.href = OIDC_AUTHORIZATION_URL;
 }
 
-onMounted(() => {
-  getCaptcha();
-});
+onMounted(getCaptcha);
 </script>
 
 <style lang="scss" scoped>
-.login-card__captcha-row {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-}
-
-.login-card__captcha-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.login-card__demo-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.login-card__alt-list {
-  display: flex;
-  gap: 12px;
-}
-
-$input-h: 44px;
-
 .login-page {
-  // 品牌色阶：从运行时主题色派生，切换主题色板（ArcoD/AntD/ElementD）时整页跟随
-  --brand-strong: color-mix(in srgb, var(--el-color-primary), #000 15%);
-  --brand-deep: color-mix(in srgb, var(--el-color-primary), #000 45%);
+  --login-height: 40px;
 
   position: relative;
-  display: flex;
   min-height: 100vh;
-  overflow: auto;
-  /* 浅色渐变底色；桌面端被品牌区背景与白色卡片完全覆盖，窄屏两区透明后透出 */
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    color-mix(in srgb, var(--el-color-primary) 16%, #fff) 100%
-  );
+  min-height: 100dvh;
+  color: var(--el-text-color-primary);
+  background: var(--el-bg-color);
 }
 
 .login-toolbar {
-  position: fixed;
+  position: absolute;
   top: 28px;
   right: 32px;
-  z-index: 10;
+  z-index: 1;
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
-
-  :deep(*) {
-    cursor: pointer;
-  }
+  color: var(--el-text-color-regular);
 }
 
 .login-layout {
-  display: flex;
-  flex: 1;
-  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(456px, 1fr);
+  min-height: inherit;
 }
 
 .login-brand {
+  --wash: color-mix(in srgb, var(--el-color-primary) 6%, var(--el-bg-color));
+  --grid-line: color-mix(in srgb, var(--el-color-primary) 5%, transparent);
+
   position: relative;
   display: flex;
-  flex: 0 0 65%;
   flex-direction: column;
-  min-height: 100vh;
-  padding: 28px 64px 48px;
-  overflow: hidden;
-  // 白云蓝海渐变（原 bg.svg）：白 → 主题色浅蓝，各 stop 按主题色混合比例派生
-  background: linear-gradient(
-    180deg,
-    #fff 0%,
-    color-mix(in srgb, var(--el-color-primary) 3%, #fff) 16%,
-    color-mix(in srgb, var(--el-color-primary) 5%, #fff) 32%,
-    color-mix(in srgb, var(--el-color-primary) 6%, #fff) 48%,
-    color-mix(in srgb, var(--el-color-primary) 8%, #fff) 62%,
-    color-mix(in srgb, var(--el-color-primary) 15%, #fff) 76%,
-    color-mix(in srgb, var(--el-color-primary) 25%, #fff) 88%,
-    color-mix(in srgb, var(--el-color-primary) 42%, #fff) 100%
-  );
-  animation: login-pane-in 0.36s ease-out both;
+  padding: 32px clamp(36px, 4vw, 80px);
+  color: var(--el-text-color-primary);
+  background:
+    radial-gradient(ellipse at 95% 8%, var(--wash), transparent 54%),
+    linear-gradient(
+      175deg,
+      var(--el-bg-color) 5%,
+      var(--wash) 70%,
+      color-mix(in srgb, var(--el-color-primary) 15%, var(--el-bg-color))
+    );
 
-  // 浅色网格纹理 + 双角晕染：与暗色纹理、首页欢迎卡同一套视觉语言
   &::before {
     position: absolute;
     inset: 0;
     pointer-events: none;
     content: "";
     background-image:
-      linear-gradient(
-        to right,
-        color-mix(in srgb, var(--el-color-primary) 6%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--el-color-primary) 6%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 56px 56px;
-    mask-image: radial-gradient(720px 420px at 20% 46%, #000 0%, transparent 75%);
-  }
-
-  &::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    content: "";
-    background:
-      radial-gradient(
-        560px 260px at 84% 10%,
-        color-mix(in srgb, var(--el-color-primary) 10%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        480px 240px at 6% 94%,
-        color-mix(in srgb, var(--chart-2) 8%, transparent),
-        transparent 72%
-      );
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse at 30% 55%, black, transparent 76%);
   }
 
   &__header,
-  &__hero {
-    position: relative;
-    z-index: 1;
-  }
-
-  &__header {
+  &__identity,
+  &__features,
+  &__features li {
     display: flex;
-    gap: 14px;
+    gap: 10px;
     align-items: center;
   }
 
   &__logo {
-    box-sizing: border-box;
-    width: 42px;
-    height: 42px;
-    padding: 5px;
-    background: color-mix(in srgb, var(--el-color-primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--el-color-primary) 18%, transparent);
-    border-radius: 12px;
-  }
-
-  &__identity {
-    display: inline-flex;
-    gap: 10px;
-    align-items: center;
-    min-width: 0;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
   }
 
   &__name {
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--brand-deep);
+    font-size: clamp(18px, 1.35vw, 23px);
+    font-weight: 650;
+    letter-spacing: -0.025em;
   }
 
   &__version {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    padding: 0 8px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    color: color-mix(in srgb, var(--brand-deep) 80%, transparent);
-    background: color-mix(in srgb, var(--el-color-primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--el-color-primary) 16%, transparent);
-    border-radius: 999px;
-  }
-
-  &__hero {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    width: min(760px, 100%);
-    padding: 40px 0 60px;
-
-    // 徽标 / 标题 / 特性依次浮现，backwards 不占用终帧 transform
-    > * {
-      animation: login-hero-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    }
-
-    > :nth-child(1) {
-      animation-delay: 0.1s;
-    }
-
-    > :nth-child(2) {
-      animation-delay: 0.16s;
-    }
-
-    > :nth-child(3) {
-      animation-delay: 0.22s;
-    }
-  }
-
-  &__tag {
-    gap: 8px;
-    // 去掉 main 包装层后 tag 成为 hero 的 flex 子项，防止被 stretch 拉满宽度
-    align-self: flex-start;
-    height: 32px;
-    padding: 0 15px 0 13px;
-    margin-bottom: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--brand-strong);
-    background: color-mix(in srgb, var(--el-color-primary) 8%, transparent);
-    border-color: color-mix(in srgb, var(--el-color-primary) 16%, transparent);
-
-    :deep(.el-tag__content) {
-      display: inline-flex;
-      gap: 8px;
-      align-items: center;
-    }
-  }
-
-  &__tag-dot {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    background: var(--el-color-primary);
-    border-radius: 50%;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--el-color-primary) 16%, transparent);
-  }
-
-  &__title {
-    margin: 0;
-    font-size: 36px;
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--brand-deep);
-    letter-spacing: 0;
-  }
-
-  &__desc {
-    max-width: 560px;
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--el-text-color-regular);
-  }
-
-  &__features {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    max-width: 100%;
-    margin-top: 32px;
-  }
-
-  &__feature {
-    position: relative;
-    display: inline-flex;
-    gap: 10px;
-    align-items: center;
-    height: 32px;
-    padding: 0 15px;
-    font-size: 14px;
-    font-weight: 600;
-    color: color-mix(in srgb, var(--brand-deep) 85%, transparent);
-    background: transparent;
-
-    &:first-child {
-      padding-left: 0;
-    }
-
-    &:not(:last-child)::after {
-      position: absolute;
-      top: 9px;
-      right: 0;
-      width: 1px;
-      height: 14px;
-      content: "";
-      background: color-mix(in srgb, var(--el-color-primary) 18%, transparent);
-    }
-  }
-
-  &__feature-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    color: var(--brand-strong);
-    background: color-mix(in srgb, var(--el-color-primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--el-color-primary) 16%, transparent);
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--el-color-primary);
+    background: var(--el-color-primary-light-9);
     border-radius: 6px;
   }
 
-  &__feature-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 14px;
-    height: 14px;
-    color: var(--brand-strong);
+  &__hero {
+    position: relative;
+    padding-bottom: 6vh;
+    margin: auto 0;
   }
 
-  &__feature-text {
-    line-height: 1;
-    white-space: nowrap;
+  &__title {
+    margin: 0;
+    font-size: clamp(26px, 2.1vw, 42px);
+    font-weight: 650;
+    line-height: 1.42;
+    letter-spacing: 0.01em;
+  }
+
+  &__features {
+    gap: clamp(18px, 2vw, 36px);
+    margin-top: 24px;
+    font-size: 14px;
+
+    li {
+      gap: 7px;
+    }
+
+    span,
+    .el-icon {
+      font-size: 17px;
+      color: var(--el-color-primary);
+    }
   }
 }
 
+.dark .login-card__link {
+  color: color-mix(in srgb, var(--el-color-primary) 55%, white);
+}
+
 .login-card {
-  position: relative;
-  z-index: 1;
   display: flex;
-  flex: 0 0 35%;
   flex-direction: column;
   align-items: center;
-  padding: 0 0 32px;
-  background: #fff;
-  animation: login-pane-in 0.36s ease-out 0.04s both;
+  padding: 64px 32px 24px;
 
   &__inner {
-    box-sizing: border-box;
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    width: 100%;
-    max-width: 430px;
-    padding: 0 20px;
-  }
-
-  &__form {
-    width: 100%;
+    width: min(100%, 380px);
+    padding-bottom: 28px;
   }
 
   &__title {
-    margin: 0 0 10px;
+    margin: 0;
     font-size: 28px;
-    font-weight: 750;
-    line-height: 1.1;
-    color: var(--el-text-color-primary);
-    letter-spacing: 0;
+    font-weight: 650;
+    line-height: 1.3;
   }
 
   &__desc {
-    margin: 10px 0 28px;
-    font-size: 15px;
+    margin: 8px 0 28px;
+    font-size: 14px;
+    color: var(--el-text-color-regular);
+  }
+
+  :deep(.el-form-item) {
+    margin-bottom: 20px;
+  }
+
+  :deep(.el-form-item__label) {
+    height: auto;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--el-text-color-primary);
+  }
+
+  // 让输入框内高、外框、验证码和提交按钮共用同一尺寸。
+  :deep(.el-input) {
+    --el-input-height: var(--login-height);
+  }
+
+  :deep(.el-input__wrapper) {
+    padding-inline: 13px;
+  }
+
+  :deep(.el-input__prefix) {
+    font-size: 16px;
     color: var(--el-text-color-secondary);
   }
 
   &__prefix-icon {
-    display: inline-flex;
-    width: 14px;
-    height: 14px;
-    color: var(--el-text-color-placeholder);
+    margin-right: 8px;
+  }
+
+  &__captcha-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 116px;
+    gap: 12px;
+    width: 100%;
+  }
+
+  &__captcha,
+  &__alt-btn {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--el-text-color-regular);
+    cursor: pointer;
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color);
+    border-radius: var(--radius-control);
+    transition:
+      border-color 0.16s,
+      color 0.16s;
+
+    &:hover {
+      color: var(--el-color-primary);
+      border-color: var(--el-color-primary-light-3);
+    }
   }
 
   &__captcha {
     position: relative;
-    box-sizing: border-box;
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 108px;
-    height: $input-h;
-    padding: 0;
+    height: var(--login-height);
     overflow: hidden;
-    font: inherit;
-    cursor: pointer;
-    background: var(--el-fill-color-blank);
-    border: 1px solid var(--el-border-color);
-    border-radius: var(--el-border-radius-base);
-    transition: border-color 0.2s;
-
-    &:hover {
-      border-color: var(--el-color-primary);
-
-      img {
-        opacity: 0.35;
-      }
-
-      .login-card__captcha-refresh {
-        opacity: 1;
-      }
-    }
 
     img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
-      transition: opacity 0.15s;
+    }
+
+    &:hover img {
+      opacity: 0.25;
+    }
+
+    &:hover .login-card__captcha-refresh {
+      opacity: 1;
     }
   }
 
   &__captcha-refresh {
     position: absolute;
-    color: var(--el-color-primary);
     opacity: 0;
-    transition: opacity 0.15s;
   }
 
   &__options {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 22px;
-    font-size: 14px;
-    color: var(--el-text-color-regular);
+    margin: -4px 0 20px;
+    font-size: 13px;
 
-    a {
-      font-weight: 500;
-      color: var(--el-color-primary);
-      cursor: pointer;
-      transition: opacity 0.15s;
+    .el-checkbox {
+      height: 24px;
+    }
 
-      &:hover {
-        opacity: 0.8;
-      }
+    :deep(.el-checkbox__label) {
+      font-size: 13px;
+    }
+  }
+
+  &__link {
+    min-height: 24px;
+    padding: 0;
+    font: inherit;
+    color: var(--el-color-primary);
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      text-decoration: underline;
     }
   }
 
   &__submit {
     width: 100%;
-    height: $input-h;
-    font-size: 16px;
+    height: var(--login-height);
+    font-size: 15px;
     font-weight: 600;
-    border-radius: 8px;
-    box-shadow: var(--brand-shadow);
-    transition:
-      box-shadow 0.16s,
-      transform 0.16s;
-
-    &:hover {
-      box-shadow: var(--brand-shadow-hover);
-      transform: translateY(-1px);
-    }
-
-    &:active {
-      transform: translateY(0);
-    }
+    border-radius: var(--radius-control);
   }
 
   &__demo {
-    margin-top: 20px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
 
     &-title {
       margin-bottom: 10px;
       font-size: 12px;
-      color: var(--el-text-color-secondary);
+      color: var(--el-text-color-regular);
+    }
+
+    &-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     &-chip {
-      height: 28px;
-      padding: 0 12px;
+      padding: 6px 10px;
       font-size: 12px;
       color: var(--el-text-color-regular);
       cursor: pointer;
-      background: color-mix(in srgb, var(--el-color-primary) 5%, transparent);
-      border: 1px solid color-mix(in srgb, var(--el-color-primary) 16%, transparent);
-      border-radius: 999px;
-      transition:
-        color 0.2s,
-        background 0.2s,
-        border-color 0.2s;
+      background: var(--el-fill-color-light);
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
 
-      &:hover {
+      &:hover,
+      &.is-active {
         color: var(--el-color-primary);
-        background: color-mix(in srgb, var(--el-color-primary) 10%, transparent);
-        border-color: color-mix(in srgb, var(--el-color-primary) 40%, transparent);
+        background: var(--el-color-primary-light-9);
+        border-color: var(--el-color-primary-light-5);
       }
     }
   }
 
-  /* 半透明白底按钮，在渐变背景上保持可见；hover 时提实并加深投影 */
   &__alt {
-    margin-top: 28px;
+    margin-top: 24px;
 
     &-divider {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
-      margin-bottom: 14px;
-      font-size: 13px;
-      color: var(--el-text-color-secondary);
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--el-text-color-regular);
 
       &::before,
       &::after {
         flex: 1;
         height: 1px;
         content: "";
-        background: color-mix(in srgb, var(--brand-deep) 12%, transparent);
+        background: var(--el-border-color-lighter);
       }
+    }
+
+    &-list {
+      display: flex;
+      gap: 12px;
     }
 
     &-btn {
-      display: flex;
       flex: 1;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
-      height: $input-h;
-      padding: 0;
-      font-size: 14px;
-      color: var(--el-text-color-regular);
-      cursor: pointer;
-      background: rgb(255 255 255 / 80%);
-      border: 1px solid color-mix(in srgb, var(--brand-deep) 10%, transparent);
-      border-radius: 8px;
-      box-shadow: 0 1px 2px color-mix(in srgb, var(--brand-deep) 6%, transparent);
-      backdrop-filter: blur(4px);
-      transition:
-        color 0.2s,
-        background 0.2s,
-        border-color 0.2s,
-        box-shadow 0.2s;
-
-      &:hover {
-        color: var(--el-color-primary);
-        background: #fff;
-        border-color: color-mix(in srgb, var(--el-color-primary) 35%, transparent);
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--el-color-primary) 14%, transparent);
-      }
+      height: 36px;
+      font-size: 13px;
     }
 
     &-icon {
-      width: 16px;
-      height: 16px;
+      font-size: 16px;
     }
   }
 }
 
-:deep(.el-form-item) {
-  margin-bottom: 14px;
-}
-
-:deep(.el-input__wrapper) {
-  height: $input-h;
-}
-
 .login-footer {
-  flex-shrink: 0;
   font-size: 12px;
   color: var(--el-text-color-secondary);
 }
 
-.login-card__captcha:focus-visible,
-.login-card__submit:focus-visible,
-.login-card__demo-chip:focus-visible,
-.login-card__alt-btn:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--el-color-primary) 55%, transparent);
-  outline-offset: 2px;
+.login-page button:focus-visible,
+.login-card__demo-chip:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
 }
 
-.dark .login-page {
-  background: #0b1020;
-}
-
-.dark .login-brand {
-  // 深蓝渐变底（原 bg-dark.svg），暗色下不随主题色变化
-  background: linear-gradient(135deg, #0f1a33 0%, #0c1428 55%, #0a1020 100%);
-
-  // 网格纹理（原 bg-dark.svg pattern）：白色细线 + 上浓下淡遮罩
-  &::before {
-    position: absolute;
-    inset: 0;
-    content: "";
-    background-image:
-      linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 90%) 0%,
-      rgb(0 0 0 / 30%) 70%,
-      transparent 100%
-    );
+@media (prefers-reduced-motion: no-preference) {
+  .fade-slide-enter-active,
+  .fade-slide-leave-active {
+    transition:
+      opacity 0.16s,
+      transform 0.16s;
   }
 
-  // 暗色已有深蓝渐变与网格，不再叠加浅色晕染
-  &::after {
-    display: none;
-  }
-
-  &__logo {
-    background: rgb(255 255 255 / 10%);
-    border-color: rgb(255 255 255 / 20%);
-  }
-
-  &__name {
-    color: rgb(255 255 255 / 92%);
-  }
-
-  &__version {
-    color: rgb(255 255 255 / 85%);
-    background: rgb(255 255 255 / 10%);
-    border-color: rgb(255 255 255 / 16%);
-  }
-
-  &__tag {
-    color: #fff;
-    background: rgb(255 255 255 / 8%);
-    border-color: rgb(255 255 255 / 16%);
-  }
-
-  &__tag-dot {
-    background: #fff;
-    box-shadow: 0 0 0 3px rgb(255 255 255 / 18%);
-  }
-
-  &__title {
-    color: #fff;
-  }
-
-  &__feature {
-    color: rgb(255 255 255 / 85%);
-
-    &:not(:last-child)::after {
-      background: rgb(255 255 255 / 18%);
-    }
-  }
-
-  &__feature-mark {
-    color: #fff;
-    background: rgb(255 255 255 / 10%);
-    border-color: rgb(255 255 255 / 16%);
-  }
-
-  &__feature-icon {
-    color: #fff;
-  }
-}
-
-.dark .login-card {
-  background: #0b1020;
-
-  &__demo-chip {
-    background: rgb(255 255 255 / 6%);
-    border-color: rgb(255 255 255 / 14%);
-
-    &:hover {
-      color: #fff;
-      background: rgb(255 255 255 / 12%);
-      border-color: rgb(255 255 255 / 28%);
-    }
-  }
-
-  &__alt-divider {
-    &::before,
-    &::after {
-      background: rgb(255 255 255 / 12%);
-    }
-  }
-
-  &__alt-btn {
-    background: rgb(255 255 255 / 6%);
-    border-color: rgb(255 255 255 / 12%);
-    box-shadow: none;
-
-    &:hover {
-      color: #fff;
-      background: rgb(255 255 255 / 12%);
-      border-color: rgb(255 255 255 / 24%);
-    }
-  }
-}
-
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: all 0.2s ease;
-}
-
-.fade-slide-enter-from,
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-@keyframes login-pane-in {
-  from {
+  .fade-slide-enter-from,
+  .fade-slide-leave-to {
     opacity: 0;
-    filter: blur(4px);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0);
+    transform: translateY(6px);
   }
 }
 
-@keyframes login-hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-brand,
-  .login-card,
-  .login-brand__hero > * {
-    animation: none;
-  }
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .login-layout {
-    flex-direction: column;
-  }
-
-  .login-toolbar {
-    position: absolute;
-    top: 37px;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    padding: 0;
   }
 
   .login-brand {
-    flex: none;
-    height: auto;
-    min-height: auto;
-    padding: 28px 40px 32px;
-    background: transparent;
-
-    &::before,
-    &::after {
-      display: none;
-    }
+    display: block;
+    padding: 22px 24px;
+    background: none;
+    border-radius: 0;
 
     &__hero {
       display: none;
     }
-  }
 
-  /* 深色品牌区的渐变与网格纹理不适合窄屏，透出页面底色 */
-  .dark .login-brand {
-    background: none;
-
-    &::before {
-      display: none;
+    &__logo {
+      width: 26px;
+      height: 26px;
     }
   }
 
-  /* 卡片占满剩余高度并透出页面渐变，inner 沿用全局的垂直居中，页脚沉底 */
   .login-card {
-    flex: 1;
-    padding: 40px 48px 32px;
-    background: transparent;
-  }
-
-  .dark .login-card {
-    background: transparent;
+    padding: 20px 24px;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 540px) {
+  .login-page {
+    --login-height: 44px;
+  }
+
   .login-toolbar {
-    top: 33px;
+    top: 26px;
     right: 20px;
   }
 
   .login-brand {
-    padding: 24px 24px 28px;
-
-    /* 版本号移到名称下方，避免与右上角工具栏图标重叠 */
-    &__identity {
-      flex-direction: column;
-      gap: 6px;
-      align-items: flex-start;
-    }
+    padding-inline: 20px;
 
     &__name {
-      font-size: 20px;
-      white-space: nowrap;
+      font-size: clamp(14px, 4.5vw, 18px);
+    }
+
+    &__version {
+      display: none;
     }
   }
 
   .login-card {
-    padding: 32px 24px 24px;
+    padding-inline: 20px;
 
-    &__inner {
-      width: 100%;
-      padding: 0;
+    &__captcha-row {
+      grid-template-columns: minmax(0, 1fr) 100px;
+      gap: 8px;
+    }
+
+    &__alt-btn {
+      height: var(--login-height);
     }
   }
 }

@@ -2,7 +2,7 @@
 
 .layout-root,
 .el-menu--popup {
-  --el-menu-icon-width: 20px;
+  --el-menu-icon-width: 17px;
 }
 
 .layout-root .el-menu-item .layout-menu-icon,
@@ -17,8 +17,8 @@
   min-width: var(--el-menu-icon-width);
   height: var(--el-menu-icon-width);
   margin-right: 0;
-  font-size: 20px;
-  line-height: 20px;
+  font-size: 17px;
+  line-height: 17px;
   color: currentcolor;
 }
 
@@ -142,19 +142,21 @@ html.sidebar-color-blue
   background-color: var(--menu-active-bg);
 }
 
-// 垂直菜单：两侧内缩的圆角胶囊，图标比文字浅一档
+// 垂直菜单的高度和缩进由各层共用。
 .layout-root .el-menu--vertical {
-  --el-menu-item-height: 44px;
-  --el-menu-sub-item-height: 40px;
+  --el-menu-base-level-padding: 12px;
+  --el-menu-level-padding: 16px;
+  --el-menu-item-height: 36px;
+  --el-menu-sub-item-height: 34px;
 
   padding: 6px 0 12px;
 }
 
 .layout-root .el-menu--vertical .el-menu-item,
 .layout-root .el-menu--vertical .el-sub-menu__title {
-  height: 44px;
-  margin: 2px 10px;
-  line-height: 44px;
+  height: var(--el-menu-item-height);
+  margin: 2px 8px;
+  line-height: var(--el-menu-item-height);
   border-radius: var(--radius-control);
   transition:
     background-color 0.16s,
@@ -198,8 +200,8 @@ html.sidebar-color-blue
 }
 
 .layout-root .el-menu--vertical .el-menu--inline .el-menu-item {
-  height: 40px;
-  line-height: 40px;
+  height: var(--el-menu-sub-item-height);
+  line-height: var(--el-menu-sub-item-height);
 }
 
 .layout-root .el-menu--vertical .el-sub-menu__icon-arrow {
@@ -219,7 +221,7 @@ html.sidebar-color-blue
 }
 
 .layout-root .el-menu--vertical.el-menu--collapse {
-  --el-menu-base-level-padding: 20px;
+  --el-menu-base-level-padding: 17px;
 
   padding: 6px 0;
 }
@@ -239,8 +241,8 @@ html.sidebar-color-blue
 
 .el-menu--popup .el-menu-item,
 .el-menu--popup .el-sub-menu__title {
-  height: 40px;
+  height: 34px;
   margin: 2px 0;
-  line-height: 40px;
+  line-height: 34px;
   border-radius: var(--radius-control);
 }

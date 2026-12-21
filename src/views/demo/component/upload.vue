@@ -15,6 +15,7 @@
         tag="a"
         href="https://gitee.com/youlaiorg/vue3-element-admin/blob/master/src/views/demo/component/upload.vue"
         target="_blank"
+        rel="noopener noreferrer"
         type="primary"
         plain
         round

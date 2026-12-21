@@ -1,6 +1,6 @@
 <template>
   <el-dropdown trigger="click" @command="handleThemeChange">
-    <el-icon :size="20">
+    <el-icon :size="20" :aria-label="t('login.themeToggle')">
       <component :is="currentThemeIcon" />
     </el-icon>
     <template #dropdown>

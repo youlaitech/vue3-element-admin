@@ -15,7 +15,28 @@ export function useMixMenu() {
 
   const { activeTopMenuPath, sideMenuRoutes } = useLayout();
 
-  const topMenuItems = computed(() => permissionStore.routes.filter((item) => !item.meta?.hidden));
+  const topMenuItems = computed(() =>
+    permissionStore.routes
+      .filter((item) => !item.meta?.hidden)
+      .map((item) => {
+        if (item.meta?.title) return item;
+        const visibleChildren = (item.children ?? []).filter((child) => !child.meta?.hidden);
+        const page =
+          visibleChildren.length === 1 && (item.path === "/" || visibleChildren[0].path === "")
+            ? visibleChildren[0]
+            : undefined;
+        return page ? { ...item, meta: { ...item.meta, ...page.meta } } : item;
+      }),
+  );
+
+  // 侧边菜单有可见项时才展示
+  const showSideMenu = computed(() => {
+    const hasVisible = (menus: RouteRecordRaw[]): boolean =>
+      menus.some(
+        (menu) => !menu.meta?.hidden && (!menu.children?.length || hasVisible(menu.children)),
+      );
+    return hasVisible(sideMenuRoutes.value);
+  });
 
   // 解析当前侧边菜单激活路径
   const activeSideMenuPath = computed(() => {
@@ -37,32 +58,53 @@ export function useMixMenu() {
   }
 
   /**
-   * 从当前路由提取顶部菜单路径
+   * 从当前路由找到所属顶部菜单，单页菜单直接使用自身路径
    */
   function extractTopMenuPath(path: string): string {
-    return path.split("/").filter(Boolean).length > 1 ? path.match(/^\/[^/]+/)?.[0] || "/" : "/";
+    const matched = permissionStore.routes.find(
+      (item) => item.path === path || (item.path !== "/" && path.startsWith(`${item.path}/`)),
+    );
+    return matched?.path ?? "/";
+  }
+
+  function openExternalMenu(url: string): void {
+    const isSameOrigin = url.startsWith(`${window.location.origin}/`);
+    window.open(url, "_blank", isSameOrigin ? undefined : "noopener,noreferrer");
   }
 
   /**
    * 切换顶部菜单并进入第一个可访问页面
    */
   function handleTopMenuSelect(menuPath: string) {
-    if (menuPath === activeTopMenuPath.value) return;
+    if (isExternal(menuPath)) {
+      openExternalMenu(menuPath);
+      return;
+    }
+    if (menuPath === activeTopMenuPath.value) {
+      if (menuPath === "/" && route.path !== "/dashboard") {
+        void router.push("/");
+      }
+      return;
+    }
 
     appStore.setActiveTopMenuPath(menuPath);
     permissionStore.setMixLayoutSideMenus(menuPath);
-    navigateToFirstMenu(permissionStore.mixLayoutSideMenus);
+    if (showSideMenu.value) {
+      navigateToFirstMenu(permissionStore.mixLayoutSideMenus);
+    } else {
+      void router.push(menuPath);
+    }
   }
 
   /**
    * 进入菜单树中的第一个叶子页面
    */
   function navigateToFirstMenu(menus: RouteRecordRaw[]) {
-    if (!menus.length) return;
+    const first = menus.find((menu) => !menu.meta?.hidden);
+    if (!first) return;
 
-    const [first] = menus;
     if (first.children?.length) {
-      navigateToFirstMenu(first.children as RouteRecordRaw[]);
+      navigateToFirstMenu(first.children);
     } else if (first.name) {
       void router.push({
         name: first.name,
@@ -94,6 +136,7 @@ export function useMixMenu() {
 
   return {
     topMenuItems,
+    showSideMenu,
     activeSideMenuPath,
     activeTopMenuPath,
     sideMenuRoutes,

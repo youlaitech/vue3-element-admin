@@ -11,7 +11,7 @@
         <el-table-column prop="post" label="岗位" />
         <el-table-column label="操作" width="200" align="center">
           <template #default="scope">
-            <el-button type="primary" link @click="handleEditClick(scope.row as MemberItem)">
+            <el-button type="primary" link @click="handleEdit(scope.row as MemberItem)">
               编辑
             </el-button>
             <el-button type="warning" link @click="handleDialog(scope.row as MemberItem)">
@@ -75,7 +75,7 @@ onMounted(loadMembers);
 /**
  * 跳转独立编辑页，用路由参数携带要编辑的记录 ID
  */
-function handleEditClick(row: MemberItem): void {
+function handleEdit(row: MemberItem): void {
   void router.push({
     name: "RouteExampleEdit",
     params: { id: row.id },

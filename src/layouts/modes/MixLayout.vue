@@ -8,12 +8,13 @@
 
         <div class="layout-header__menu">
           <el-menu
+            ref="menuRef"
             mode="horizontal"
             :default-active="activeTopMenuPath"
             :background-color="useMenuColors ? variables['menu-background'] : undefined"
             :text-color="useMenuColors ? variables['menu-text'] : undefined"
             :active-text-color="useMenuColors ? variables['menu-active-text'] : undefined"
-            @select="handleTopMenuSelect"
+            @select="onTopMenuSelect"
           >
             <el-menu-item v-for="item in topMenuItems" :key="item.path" :index="item.path">
               <template v-if="item.meta">
@@ -34,7 +35,7 @@
 
     <div class="layout-container">
       <div
-        v-show="!appStore.contentFullscreen"
+        v-show="showSideMenu && !appStore.contentFullscreen"
         class="layout-sidebar"
         :class="{ 'is-collapsed': !isSidebarOpen }"
       >
@@ -56,6 +57,11 @@
             />
           </el-menu>
         </el-scrollbar>
+        <PromotionCard
+          v-if="IS_DEMO_SITE && showSideMenu && !appStore.contentFullscreen"
+          :collapsed="!isSidebarOpen"
+          @expand="appStore.openSidebar"
+        />
         <div class="layout-sidebar__toggle" @click="toggleSidebar">
           <div class="i-svg:arrow-left-right layout-sidebar__toggle-icon" />
         </div>
@@ -70,12 +76,16 @@
 </template>
 
 <script setup lang="ts">
+import type { MenuInstance } from "element-plus";
 import { useWindowSize } from "@vueuse/core";
 import { useLayout } from "../composables/useLayout";
 import { useMixMenu } from "../composables/useMixMenu";
 import { useAppStore, useSettingsStore } from "@/stores";
 import { translateRouteTitle } from "@/lang/utils";
+import { isExternal } from "@/utils";
 import { SidebarColor, ThemeMode } from "@/enums/settings";
+import { IS_DEMO_SITE } from "@/constants";
+import PromotionCard from "@/components/PromotionCard/index.vue";
 import BaseLayout from "../BaseLayout.vue";
 import LayoutLogo from "../components/LayoutLogo.vue";
 import LayoutToolbar from "../components/LayoutToolbar.vue";
@@ -93,12 +103,26 @@ const { showTagsView, showLogo, isSidebarOpen, toggleSidebar } = useLayout();
 
 const {
   topMenuItems,
+  showSideMenu,
   activeSideMenuPath,
   activeTopMenuPath,
   sideMenuRoutes,
   resolvePath,
   handleTopMenuSelect,
 } = useMixMenu();
+
+const menuRef = ref<MenuInstance>();
+
+/**
+ * 外链菜单打开新页签后恢复当前顶部菜单高亮
+ */
+function onTopMenuSelect(menuPath: string): void {
+  const external = isExternal(menuPath);
+  handleTopMenuSelect(menuPath);
+  if (external) {
+    void nextTick(() => menuRef.value?.updateActiveIndex(activeTopMenuPath.value));
+  }
+}
 
 const isLogoCollapsed = computed(() => width.value < 768);
 
@@ -231,7 +255,8 @@ const useMenuColors = computed(
 }
 
 .layout-sidebar {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   width: $sidebar-width;
   height: 100%;
   background-color: var(--menu-background);
@@ -245,7 +270,8 @@ const useMenuColors = computed(
   }
 
   :deep(.el-scrollbar) {
-    height: calc(100vh - $navbar-height - $sidebar-toggle-height);
+    flex: 1;
+    min-height: 0;
 
     .el-scrollbar__wrap {
       overflow-x: hidden !important;
@@ -262,9 +288,8 @@ const useMenuColors = computed(
   }
 
   &__toggle {
-    position: absolute;
-    bottom: 0;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     width: 100%;

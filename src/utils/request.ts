@@ -3,7 +3,7 @@ import type { AxiosRequestConfig } from "axios";
 import qs from "qs";
 
 import { ApiCodeEnum } from "@/enums/api";
-import { usePermissionStoreHook } from "@/stores/permission";
+import { useUserStoreHook } from "@/stores/user";
 import type { ApiResult } from "@/api/common";
 import { installTokenRefresh } from "@/utils/token-refresh";
 import { readBinaryApiResult } from "@/utils/http-response";
@@ -73,9 +73,9 @@ http.interceptors.response.use(
 
     // 权限不足：刷新权限后再提示
     if (code === ApiCodeEnum.PERMISSION_DENIED) {
-      const permissionStore = usePermissionStoreHook();
+      const userStore = useUserStoreHook();
       try {
-        await permissionStore.refreshPermissions();
+        await userStore.refreshPermissions();
       } catch {
         // 权限刷新失败不能覆盖原请求的 403
         return Promise.reject(error);
