@@ -223,7 +223,7 @@ for (const item of props.selectConfig.formItems) {
   initialParams[item.prop] = item.initialValue ?? "";
 }
 
-// 请求使用独立快照，避免查询适配器修改正在编辑的表单。
+// 请求使用独立快照，避免查询适配器修改正在编辑的表单
 const {
   params: queryParams,
   list: pageData,
@@ -249,7 +249,7 @@ const confirmText = computed(() => {
   return selectedItems.value.length > 0 ? `已选${selectedItems.value.length}条` : "请选择";
 });
 
-// 单选复用选择列，勾选新行时清除跨页保留的旧选项。
+// 单选复用选择列，勾选新行时清除跨页保留的旧选项
 function handleSelect(selection: TRow[]) {
   if (isMultiple || selection.length === 0) {
     selectedItems.value = selection;

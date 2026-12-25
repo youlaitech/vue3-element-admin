@@ -537,7 +537,7 @@ import {
   isViewComponent,
   normalizeViewPath,
   pageComponentTree,
-} from "@/router/views";
+} from "@/router/view-registry";
 import { appConfig } from "@/settings";
 import { usePermissionStore } from "@/stores/permission";
 import { CommonStatus, MenuScopeEnum, MenuTypeEnum } from "@/enums";

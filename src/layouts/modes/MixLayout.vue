@@ -58,7 +58,7 @@
           </el-menu>
         </el-scrollbar>
         <PromotionCard
-          v-if="IS_DEMO_SITE && showSideMenu && !appStore.contentFullscreen"
+          v-if="showSideMenu && !appStore.contentFullscreen"
           :collapsed="!isSidebarOpen"
           @expand="appStore.openSidebar"
         />
@@ -84,7 +84,6 @@ import { useAppStore, useSettingsStore } from "@/stores";
 import { translateRouteTitle } from "@/lang/utils";
 import { isExternal } from "@/utils";
 import { SidebarColor, ThemeMode } from "@/enums/settings";
-import { IS_DEMO_SITE } from "@/constants";
 import PromotionCard from "@/components/PromotionCard/index.vue";
 import BaseLayout from "../BaseLayout.vue";
 import LayoutLogo from "../components/LayoutLogo.vue";

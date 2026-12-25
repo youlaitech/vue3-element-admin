@@ -11,7 +11,7 @@
           <LayoutSidebar :data="routes" base-path="" />
         </el-scrollbar>
         <PromotionCard
-          v-if="IS_DEMO_SITE && !appStore.contentFullscreen"
+          v-if="!appStore.contentFullscreen"
           :collapsed="!isSidebarOpen"
           @expand="appStore.openSidebar"
         />
@@ -35,7 +35,6 @@
 <script setup lang="ts">
 import { useLayout } from "../composables/useLayout";
 import { useAppStore } from "@/stores";
-import { IS_DEMO_SITE } from "@/constants";
 import PromotionCard from "@/components/PromotionCard/index.vue";
 import BaseLayout from "../BaseLayout.vue";
 import LayoutLogo from "../components/LayoutLogo.vue";

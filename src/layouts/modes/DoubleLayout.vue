@@ -54,7 +54,7 @@
           />
         </el-scrollbar>
         <PromotionCard
-          v-if="IS_DEMO_SITE && !appStore.contentFullscreen"
+          v-if="!appStore.contentFullscreen"
           :collapsed="!secondaryExpanded"
           @expand="appStore.toggleSecondarySidebar"
         />
@@ -83,7 +83,6 @@ import { useMixMenu } from "../composables/useMixMenu";
 import { useAppStore } from "@/stores";
 import { appConfig } from "@/settings";
 import { translateRouteTitle } from "@/lang/utils";
-import { IS_DEMO_SITE } from "@/constants";
 import PromotionCard from "@/components/PromotionCard/index.vue";
 import BaseLayout from "../BaseLayout.vue";
 import LayoutLogo from "../components/LayoutLogo.vue";

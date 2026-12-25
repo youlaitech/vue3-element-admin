@@ -76,13 +76,13 @@ export function usePageTable<T, Q extends PageQuery = PageQuery>(
  * 分页请求、查询初值与重置回调
  */
 export interface UsePageTableOptions<T, Q extends PageQuery> {
-  /** 初值会深复制，请求和编辑不会改变重置基准。 */
+  /** 初值会深复制，请求和编辑不会改变重置基准 */
   initialParams: Q;
   /**
    * 接收查询快照；请求异常由调用方处理
    */
   request: (params: Q) => Promise<PageResult<T>>;
-  /** 恢复参数前，同步重置页面自有的搜索控件。 */
+  /** 恢复参数前，同步重置页面自有的搜索控件 */
   onBeforeReset?: () => void;
 }
 

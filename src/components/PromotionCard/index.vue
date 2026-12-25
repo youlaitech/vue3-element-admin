@@ -139,14 +139,14 @@ try {
   const saved = Storage.get<Record<string, Dismissal | number>>(STORAGE_KEYS.PROMOTION_DISMISSALS);
   for (const { id } of promotions) {
     const record = saved?.[id];
-    // 旧版保存的是 7 天后的到期时间，先还原用户实际关闭的时刻。
+    // 旧版保存的是 7 天后的到期时间，先还原用户实际关闭的时刻
     const closedAt = typeof record === "number" ? record - LEGACY_DISMISS_MS : record?.closedAt;
     if (typeof closedAt === "number" && closedAt + DAY_MS > Date.now()) {
       dismissed.value[id] = { closedAt };
     }
   }
 } catch {
-  // 禁用本地存储时仍允许本次关闭。
+  // 禁用本地存储时仍允许本次关闭
 }
 
 const available = computed(() => {
@@ -172,14 +172,14 @@ const expandLabel = computed(() =>
     .join(" · "),
 );
 
-// 折叠侧栏只改变当前显示方式，不覆盖用户主动选择的迷你模式。
+// 折叠侧栏只改变当前显示方式，不覆盖用户主动选择的迷你模式
 function setCompact(value: boolean): void {
   compact.value = value;
   try {
     if (value && current.value) Storage.set(STORAGE_KEYS.PROMOTION_COMPACT, current.value.id);
     else Storage.remove(STORAGE_KEYS.PROMOTION_COMPACT);
   } catch {
-    // 存储不可用时，当前组件内仍可自由切换形态。
+    // 存储不可用时，当前组件内仍可自由切换形态
   }
 }
 
@@ -188,7 +188,7 @@ function expandCard(): void {
   if (props.collapsed) emit("expand");
 }
 
-// 鼠标点击圆点也会获得焦点，离开卡片后应继续自动轮播。
+// 鼠标点击圆点也会获得焦点，离开卡片后应继续自动轮播
 function handleFocusIn(event: FocusEvent): void {
   focused.value = event.target instanceof HTMLElement && event.target.matches(":focus-visible");
 }
@@ -203,7 +203,7 @@ function dismiss(): void {
   try {
     Storage.set(STORAGE_KEYS.PROMOTION_DISMISSALS, dismissed.value);
   } catch {
-    // 保留内存中的关闭记录。
+    // 保留内存中的关闭记录
   }
 }
 
@@ -215,14 +215,14 @@ watch([hasRoom, current, compact, () => props.collapsed], () => {
   }
 });
 
-// 倒计时每秒更新，仅在下一条推荐变化时重置轮播计时器。
+// 倒计时每秒更新，仅在下一条推荐变化时重置轮播计时器
 const nextId = computed(() => {
   const items = available.value;
   if (items.length < 2 || !current.value) return;
   return items[(items.indexOf(current.value) + 1) % items.length].id;
 });
 
-// 用户正在阅读、键盘操作或查看弹窗时，保持当前内容不动。
+// 用户正在阅读、键盘操作或查看弹窗时，保持当前内容不动
 watchEffect((onCleanup) => {
   if (
     !hasRoom.value ||

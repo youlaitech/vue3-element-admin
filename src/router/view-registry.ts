@@ -9,7 +9,9 @@ const viewModules = import.meta.glob("/src/views/**/*.vue");
 
 const VIEW_PREFIX = "/src/views/";
 
-/** 统一菜单组件路径，保留外链菜单使用的 iframe 标识。 */
+/**
+ * 规范化菜单组件路径，保留外链标识 iframe
+ */
 export function normalizeMenuPath(componentPath: string): string {
   return componentPath
     .trim()
@@ -17,7 +19,9 @@ export function normalizeMenuPath(componentPath: string): string {
     .replace(/\.vue$/i, "");
 }
 
-/** 将菜单组件标识转换为相对于 src/views 的路径。 */
+/**
+ * 菜单组件标识转为相对 src/views 的路径
+ */
 export function resolveViewPath(componentPath: string): string {
   const path = normalizeMenuPath(componentPath);
   return path === "iframe" ? "common/iframe" : path;
@@ -30,14 +34,18 @@ const viewPaths = new Set(
   Object.keys(viewModules).map((key) => key.slice(VIEW_PREFIX.length).replace(/\.vue$/, "")),
 );
 
-/** 路由和菜单选择器共用同一文件键，优先匹配同名文件。 */
+/**
+ * 路由和菜单选择器共用同一文件键，优先匹配同名文件
+ */
 function findViewPath(path: string): string | undefined {
   if (viewPaths.has(path)) return path;
   const index = path + "/index";
   return viewPaths.has(index) ? index : undefined;
 }
 
-/** 回填树节点时补齐 index，保留外链标识和未安装模块的路径。 */
+/**
+ * 回填树节点时补齐 index，保留外链标识和未安装模块的路径
+ */
 export function normalizeViewPath(componentPath: string): string {
   const path = normalizeMenuPath(componentPath);
   return path === "iframe" ? path : (findViewPath(path) ?? path);
@@ -76,7 +84,7 @@ export function isViewComponent(componentPath?: string): boolean {
  * 选项树节点
  */
 interface PageComponentNode {
-  /** 表单取值：真实文件路径，目录无 index.vue 时不可选 */
+  /** 表单取值，目录无 index.vue 时不可选 */
   value?: string;
   label: string;
   children?: PageComponentNode[];
@@ -84,7 +92,7 @@ interface PageComponentNode {
 }
 
 /**
- * 菜单选择器排除认证页、公共路由页和模块私有组件。
+ * 菜单选择器排除认证页、公共路由页和模块私有组件
  */
 function isSelectable(path: string): boolean {
   const segments = path.split("/");
@@ -123,7 +131,7 @@ function insertPath(tree: PageComponentNode[], path: string): void {
     }
 
     if (isLeaf) {
-      // 取值始终是真实文件路径，与历史数据和列表展示一致
+      // 取值为真实文件路径
       node.value = path;
       return;
     }
@@ -151,9 +159,6 @@ function sortTree(nodes: PageComponentNode[]): void {
   nodes.forEach((node) => node.children && sortTree(node.children));
 }
 
-/**
- * 页面组件选项树
- */
 export const pageComponentTree = buildTree();
 
 /**

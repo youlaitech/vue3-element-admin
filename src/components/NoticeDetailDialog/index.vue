@@ -17,7 +17,7 @@
       </div>
     </template>
 
-    <!-- 富文本仅在显示边界清洗，存储内容仍由服务端负责校验。 -->
+    <!-- 富文本仅在显示边界清洗，存储内容仍由服务端负责校验 -->
     <div v-if="contentHtml" class="notice-dialog__content" v-html="contentHtml" />
     <el-empty v-else :image-size="60" description="暂无内容" />
   </el-dialog>

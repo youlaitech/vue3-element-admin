@@ -28,7 +28,7 @@
 
 ## 项目简介
 
-[vue3-element-admin](https://gitcode.com/youlai/vue3-element-admin) 基于 Vue 3、Vite、TypeScript、Element Plus 构建的企业级中后台前端，配套 [9 种主后端 + 衍生版本](#生态矩阵)（覆盖 Java / Node.js / Go / Python / PHP / C# / Rust 7 种语言）及移动端 [youlai-app](https://gitee.com/youlaiorg/youlai-app)。其他前端版本：[JS 版](https://gitee.com/youlaiorg/vue3-element-admin-js) · [精简版](https://gitee.com/youlaiorg/vue3-element-template) · [NaiveUI 版](https://gitee.com/youlaiorg/vue3-naiveui-admin) · [Electron 桌面版](https://gitee.com/haoxr/youlai-electron)。
+[vue3-element-admin](https://gitcode.com/youlai/vue3-element-admin) 基于 Vue 3、Vite、TypeScript、Element Plus 构建的企业级中后台前端，配套 [9 种主后端 + 衍生版本](#生态矩阵)（覆盖 Java / Node.js / Go / Python / PHP / C# / Rust 7 种语言）及移动端 [youlai-app](https://gitee.com/youlaiorg/youlai-app)。其他前端版本见[生态矩阵](#生态矩阵)。
 
 ## 项目特色
 
@@ -188,7 +188,7 @@ npx skills add https://github.com/youlaitech/youlai-skills --skill vue3-element-
 | 常见问题 | [https://www.youlai.tech/docs/faq/](https://www.youlai.tech/docs/faq/) |
 | 代码规范 | [ESLint V9 + Prettier + Stylelint + EditorConfig 约束和统一前端代码规范](https://youlai.blog.csdn.net/article/details/145608723) |
 | 提交规范 | [Husky + Lint-staged + Commitlint + Commitizen + cz-git 配置 Git 提交规范](https://youlai.blog.csdn.net/article/details/145615236) |
-| 接口文档 | [https://api.youlai.tech](https://api.youlai.tech/doc.html) |
+| 接口文档 | [https://www.youlai.tech](https://www.youlai.tech/doc.html) |
 
 > **类型声明快照**：`types/auto-imports.d.ts` 与 `types/components.d.ts` 关闭了自动生成（`dts: false`），采用手工维护快照入库，避免多人协作时插件重写文件产生提交噪音；新增/删除全局组件时请同步更新并一起提交。详见[目录结构 · 类型声明文件](https://www.youlai.tech/docs/element/guide/directory-structure.html)。
 

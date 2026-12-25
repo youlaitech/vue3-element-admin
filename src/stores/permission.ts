@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from "vue-router";
 import { constantRoutes, Layout } from "@/router";
-import { resolveComponent } from "@/router/views";
+import { resolveComponent } from "@/router/view-registry";
 import { store } from "@/stores/pinia";
 import router from "@/router";
 import { isExternal, joinRoutePath, resolveExternalUrl } from "@/utils";

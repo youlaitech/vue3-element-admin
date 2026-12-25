@@ -11,8 +11,7 @@ import { isTenantEnabled } from "@/utils/tenant";
  * 处理登录验证、动态路由生成、404 检测、页面标题与进度条
  */
 export function setupPermissionGuard() {
-  // 白名单支持前缀匹配：/f 命中所有公开表单分享页 /f/:formKey
-  // /data-screen 是不调用接口的演示大屏，新页签与直连地址都不依赖登录态
+  // 前缀匹配，/f 命中所有 /f/:formKey 分享页
   const whiteList = ["/login", "/f", "/oidc/callback", "/data-screen"];
 
   router.beforeEach(async (to, _from) => {

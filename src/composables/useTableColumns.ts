@@ -22,7 +22,7 @@ interface TableColumnConfig {
 /**
  * 表格列显隐设置：列清单取自表格实例，隐藏状态持久化到本地存储
  *
- * 隐藏的列由页面用 v-if 卸载，卸载后仍保留在清单里以便重新勾选。
+ * 隐藏的列由页面用 v-if 卸载，卸载后仍保留在清单里以便重新勾选
  */
 export function useTableColumns(tableRef: Ref<TableInstance | undefined>, storageKey: string) {
   const storageName = `${APP_PREFIX}:columns:${storageKey}`;

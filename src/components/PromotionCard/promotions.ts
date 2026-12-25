@@ -2,7 +2,7 @@ import monitorImage from "@/assets/promotions/monitor.webp";
 import trophyImage from "@/assets/promotions/gstar.webp";
 
 interface PromotionContent {
-  /** 关闭记录按 ID 隔离，下一期活动应使用新 ID。 */
+  /** 关闭记录按 ID 隔离，下一期活动应使用新 ID */
   id: string;
   label: string;
   title: string;
@@ -17,12 +17,12 @@ interface PromotionContent {
 type Promotion = PromotionContent &
   ({ type: "sponsor" | "project"; url: string } | { type: "gstar"; url?: never });
 
-/** 首页快捷入口和侧栏共用活动时间，侧栏的隐藏偏好只作用于卡片。 */
+/** 首页快捷入口和侧栏共用活动时间，侧栏的隐藏偏好只作用于卡片 */
 export function isPromotionActive(item: Promotion, time: number): boolean {
   return time >= (item.startsAt ?? 0) && time < (item.endsAt ?? Infinity);
 }
 
-/** 按数组顺序轮播，活动截止时间为不包含的上界。 */
+/** 按数组顺序轮播，活动截止时间为不包含的上界 */
 export const promotions: Promotion[] = [
   {
     type: "gstar",
@@ -49,7 +49,7 @@ export const promotions: Promotion[] = [
   },
 ];
 
-/** 按实际剩余时长向下取整，最后一天逐步切换为小时、分钟和秒。 */
+/** 按实际剩余时长向下取整，最后一天逐步切换为小时、分钟和秒 */
 export function formatCountdown(endsAt: number, now: number): string {
   const seconds = Math.ceil((endsAt - now) / 1000);
   if (seconds <= 0) return "";

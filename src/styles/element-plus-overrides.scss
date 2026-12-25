@@ -59,7 +59,7 @@
   }
 }
 
-// 尺寸沿用 Element Plus 的 small、default、large 三档，避免输入框与按钮高度分离。
+// 尺寸沿用 Element Plus 的 small、default、large 三档，避免输入框与按钮高度分离
 .el-input__wrapper,
 .el-select__wrapper,
 .el-textarea__inner {
@@ -124,7 +124,7 @@
   }
 }
 
-// 工具栏保留输入框的 32px 高度，按钮垂直居中。
+// 工具栏保留输入框的 32px 高度，按钮垂直居中
 :is(.table-toolbar, .aside-list__head, .dialog-footer)
   .el-button:not(.el-button--small, .el-button--large, .is-circle, .is-round, .is-link) {
   height: var(--toolbar-button-size);

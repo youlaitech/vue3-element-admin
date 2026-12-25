@@ -142,7 +142,7 @@ html.sidebar-color-blue
   background-color: var(--menu-active-bg);
 }
 
-// 垂直菜单的高度和缩进由各层共用。
+// 垂直菜单的高度和缩进由各层共用
 .layout-root .el-menu--vertical {
   --el-menu-base-level-padding: 12px;
   --el-menu-level-padding: 16px;

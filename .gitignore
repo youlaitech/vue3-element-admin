@@ -42,3 +42,6 @@ yarn.lock
 
 # Local deploy config
 deploy.mjs
+
+# 本机依赖布局配置，不入库
+.npmrc

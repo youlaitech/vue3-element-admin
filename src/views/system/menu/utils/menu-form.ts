@@ -1,6 +1,6 @@
 import type { MenuForm } from "@/api/system/menu";
 import { MenuTypeEnum } from "@/enums";
-import { normalizeMenuPath } from "@/router/views";
+import { normalizeMenuPath } from "@/router/view-registry";
 import { isStatusEnabled } from "./menu-tree";
 
 /**

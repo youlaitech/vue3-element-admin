@@ -70,7 +70,7 @@ const starRepo = {
 </script>
 
 <style lang="scss">
-// 弹窗挂载到 body，所有 Element Plus 覆盖限定在活动弹窗内。
+// 弹窗挂载到 body，所有 Element Plus 覆盖限定在活动弹窗内
 .el-dialog.gstar-invite {
   padding: 0;
 

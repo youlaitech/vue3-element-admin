@@ -65,13 +65,13 @@ export function parseWorksheetRows(worksheet: Worksheet): Record<string, CellVal
   return rows;
 }
 
-/** 仅在用户实际导入或导出时加载 ExcelJS。 */
+/** 仅在用户实际导入或导出时加载 ExcelJS */
 async function createWorkbook() {
   const { Workbook } = await import("exceljs");
   return new Workbook();
 }
 
-/** 按工作表顺序取首张表，删除过工作表的文件可能没有编号为 1 的表。 */
+/** 按工作表顺序取首张表，删除过工作表的文件可能没有编号为 1 的表 */
 export async function readWorkbookRows(file: File) {
   const workbook = await createWorkbook();
   await workbook.xlsx.load(await file.arrayBuffer());
@@ -82,7 +82,7 @@ export async function readWorkbookRows(file: File) {
   return rows;
 }
 
-/** 按传入的列顺序生成单工作表文件。 */
+/** 按传入的列顺序生成单工作表文件 */
 export async function downloadWorkbook(
   fileName: string,
   sheetName: string,

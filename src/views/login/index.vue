@@ -281,7 +281,7 @@ async function getCaptcha() {
     loginFormData.value.captchaId = data.captchaId;
     captchaBase64.value = data.captchaBase64;
   } catch {
-    // 请求层已提示错误，保留刷新入口，避免使用失效的图片。
+    // 请求层已提示错误，保留刷新入口，避免使用失效的图片
     loginFormData.value.captchaId = "";
     captchaBase64.value = undefined;
   } finally {
@@ -500,7 +500,7 @@ onMounted(getCaptcha);
     color: var(--el-text-color-primary);
   }
 
-  // 让输入框内高、外框、验证码和提交按钮共用同一尺寸。
+  // 让输入框内高、外框、验证码和提交按钮共用同一尺寸
   :deep(.el-input) {
     --el-input-height: var(--login-height);
   }
